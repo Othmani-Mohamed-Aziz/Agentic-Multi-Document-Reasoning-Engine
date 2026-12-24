@@ -1,0 +1,40 @@
+Renewable Energy: Global Transition Progress
+
+Solar Energy
+
+Solar photovoltaic (PV) capacity has grown exponentially over the past decade. Global installed solar capacity exceeded 1 terawatt (TW) in 2022, a milestone that took over 40 years to reach. The cost of utility-scale solar PV has fallen by 90% since 2010, making it the cheapest source of electricity in history in many regions.
+
+Key statistics:
+- China leads global solar installations with over 400 GW of cumulative capacity
+- The United States, European Union, India, and Japan follow as major markets
+- Bifacial solar panels now capture light from both sides, improving efficiency by 10-20%
+- Perovskite solar cells show promise for efficiencies exceeding 30% in laboratory settings
+
+Wind Energy
+
+Wind power is the second-largest source of renewable electricity generation globally. Onshore wind costs have fallen by 70% since 2010. Offshore wind is experiencing rapid growth, particularly in Europe and China.
+
+Innovations in wind technology:
+- Turbine heights have increased to 200+ meters, accessing stronger and more consistent winds
+- Floating offshore wind platforms enable deployment in deep waters
+- Turbine capacity has grown to 15+ MW for offshore installations
+
+Energy Storage
+
+The growth of variable renewable energy has driven demand for grid-scale energy storage:
+- Lithium-ion battery costs have fallen by 97% since 1991
+- Grid-scale battery storage deployments exceeded 100 GWh annually in 2023
+- Pumped hydro remains the largest form of energy storage globally (90%+ of capacity)
+- Alternative storage technologies including iron-air, flow batteries, and compressed air are emerging
+
+Grid Integration
+
+Integrating high shares of variable renewables requires:
+- Advanced grid management and smart grid technologies
+- Demand response programs
+- Increased transmission capacity and interconnection
+- Flexible backup capacity from gas, hydro, or demand-side resources
+
+Policy Landscape
+
+The Inflation Reduction Act (IRA) in the United States committed approximately $369 billion to clean energy investment over 10 years. The European Green Deal targets climate neutrality by 2050. Many countries have set 100% clean electricity targets ranging from 2030 to 2050.

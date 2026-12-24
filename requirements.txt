@@ -1,0 +1,42 @@
+# Core LLM / Agent framework
+langgraph>=0.2.0
+langchain>=0.3.0
+langchain-community>=0.3.0
+langchain-ollama>=0.2.0
+langchain-openai>=0.2.0
+
+# Vector store
+chromadb>=0.5.0
+
+# Embeddings
+sentence-transformers>=3.0.0
+
+# Document loaders
+pypdf>=4.0.0
+python-docx>=1.1.0
+unstructured>=0.15.0
+
+# API
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.8.0
+
+# UI
+streamlit>=1.39.0
+
+# Evaluation
+ragas>=0.2.0
+datasets>=2.20.0
+
+# Utilities
+pyyaml>=6.0
+python-dotenv>=1.0.0
+httpx>=0.27.0
+tqdm>=4.66.0
+rich>=13.7.0
+numpy>=1.26.0
+pandas>=2.1.0
+
+# Testing
+pytest>=8.0.0
+pytest-asyncio>=0.23.0

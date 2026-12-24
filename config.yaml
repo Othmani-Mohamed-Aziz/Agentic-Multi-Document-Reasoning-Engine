@@ -1,0 +1,38 @@
+llm:
+  provider: ollama           # ollama | openai | anthropic
+  model: mistral             # mistral | llama3.1 | gpt-4o-mini | claude-haiku-4-5-20251001
+  base_url: http://localhost:11434
+  temperature: 0.0
+  max_tokens: 2048
+
+embeddings:
+  provider: sentence_transformers
+  model: all-MiniLM-L6-v2    # fast, good quality, 384-dim
+
+vector_store:
+  provider: chroma
+  persist_dir: ./data/chroma_db
+  collection_name: documents
+
+ingestion:
+  chunk_size: 512
+  chunk_overlap: 64
+  separators: ["\n\n", "\n", ". ", " "]
+
+retrieval:
+  top_k: 6
+  score_threshold: 0.3
+
+agent:
+  max_iterations: 3          # max retrieve-check loops
+  min_evidence_docs: 3       # minimum docs before attempting answer
+  rerank: false
+
+evaluation:
+  faithfulness_model: ollama/mistral
+  sample_size: 20
+
+api:
+  host: 0.0.0.0
+  port: 8000
+  reload: true
