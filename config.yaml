@@ -26,7 +26,8 @@ retrieval:
 agent:
   max_iterations: 3          # max retrieve-check loops
   min_evidence_docs: 3       # minimum docs before attempting answer
-  rerank: false
+  rerank: false              # cross-encoder reranking (slower, higher precision)
+  hyde: false                # Hypothetical Document Embeddings retrieval
 
 evaluation:
   faithfulness_model: ollama/mistral

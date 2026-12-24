@@ -104,6 +104,20 @@ def make_nodes(store=None, cfg: dict | None = None):
     max_iterations: int = agent_cfg.get("max_iterations", 3)
     min_evidence: int = agent_cfg.get("min_evidence_docs", 3)
     top_k: int = cfg.get("retrieval", {}).get("top_k", 6)
+    use_hyde: bool = agent_cfg.get("hyde", False)
+    use_rerank: bool = agent_cfg.get("rerank", False)
+
+    # Optional HyDE wrapper
+    retrieval_store = store
+    if use_hyde:
+        from src.rag.hyde import HyDERetriever
+        retrieval_store = HyDERetriever(store, cfg)
+
+    # Optional cross-encoder reranker
+    reranker = None
+    if use_rerank:
+        from src.rag.reranker import CrossEncoderReranker
+        reranker = CrossEncoderReranker()
 
     # Chains
     decompose_chain = _DECOMPOSE_PROMPT | llm | StrOutputParser()
@@ -137,11 +151,14 @@ def make_nodes(store=None, cfg: dict | None = None):
         seen_content: set[str] = set()
 
         for q in sub_qs:
-            docs = store.similarity_search(q, k=top_k)
+            docs = retrieval_store.similarity_search(q, k=top_k)
             for d in docs:
                 if d.page_content not in seen_content:
                     seen_content.add(d.page_content)
                     all_docs.append(d)
+
+        if reranker and all_docs:
+            all_docs = reranker.rerank(state["question"], all_docs, top_k=top_k * len(sub_qs))
 
         logger.info(f"Retrieved {len(all_docs)} unique passages across {len(sub_qs)} sub-questions")
         return {
