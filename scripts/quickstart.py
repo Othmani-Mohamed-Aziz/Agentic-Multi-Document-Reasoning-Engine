@@ -44,7 +44,7 @@ def main():
     console.print("\n[bold]Step 1:[/bold] Indexing sample documents...")
     sample_dir = Path(__file__).resolve().parents[1] / "data" / "sample_docs"
     n = ingest_documents(sample_dir, store=store, reset=True, cfg=cfg)
-    console.print(f"  [green]✓[/green] Indexed {n} chunks from {sample_dir.name}/")
+    console.print(f"  [green]OK[/green] Indexed {n} chunks from {sample_dir.name}/")
 
     baseline = BaselineRAG(store=store, cfg=cfg)
     evaluator = Evaluator(cfg=cfg)

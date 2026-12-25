@@ -4,9 +4,8 @@ from pathlib import Path
 from typing import Any
 
 import chromadb
-from chromadb.config import Settings
-from langchain_community.vectorstores import Chroma
-from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_chroma import Chroma
+from langchain_huggingface import HuggingFaceEmbeddings
 
 from src.utils.config import load_config
 
@@ -30,30 +29,33 @@ class VectorStore:
         self._persist_dir = str(Path(vs_cfg.get("persist_dir", "./data/chroma_db")).resolve())
         self._collection = vs_cfg.get("collection_name", "documents")
         self._embeddings = _make_embeddings(self._cfg)
+        self._client: chromadb.PersistentClient | None = None
         self._store: Chroma | None = None
+
+    def _get_client(self) -> chromadb.PersistentClient:
+        if self._client is None:
+            self._client = chromadb.PersistentClient(path=self._persist_dir)
+        return self._client
 
     def _get_store(self) -> Chroma:
         if self._store is None:
             self._store = Chroma(
+                client=self._get_client(),
                 collection_name=self._collection,
                 embedding_function=self._embeddings,
-                persist_directory=self._persist_dir,
             )
         return self._store
 
     def add_documents(self, docs: list[Any]) -> None:
-        store = self._get_store()
-        store.add_documents(docs)
+        self._get_store().add_documents(docs)
 
     def similarity_search(self, query: str, k: int | None = None) -> list[Any]:
         cfg_k = self._cfg.get("retrieval", {}).get("top_k", 6)
-        store = self._get_store()
-        return store.similarity_search(query, k=k or cfg_k)
+        return self._get_store().similarity_search(query, k=k or cfg_k)
 
     def similarity_search_with_score(self, query: str, k: int | None = None) -> list[tuple[Any, float]]:
         cfg_k = self._cfg.get("retrieval", {}).get("top_k", 6)
-        store = self._get_store()
-        return store.similarity_search_with_score(query, k=k or cfg_k)
+        return self._get_store().similarity_search_with_score(query, k=k or cfg_k)
 
     def as_retriever(self, **kwargs):
         cfg_k = self._cfg.get("retrieval", {}).get("top_k", 6)
@@ -61,10 +63,7 @@ class VectorStore:
 
     def reset(self) -> None:
         """Drop and recreate the collection."""
-        client = chromadb.PersistentClient(
-            path=self._persist_dir,
-            settings=Settings(anonymized_telemetry=False),
-        )
+        client = self._get_client()
         try:
             client.delete_collection(self._collection)
         except Exception:
