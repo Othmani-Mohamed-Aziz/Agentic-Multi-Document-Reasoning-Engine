@@ -2,7 +2,7 @@
 
 A multi-document question-answering system built on **LangGraph**, **RAG**, and **open-weight LLMs**.
 
-The system decomposes complex questions into sub-queries, retrieves evidence across documents iteratively, and synthesizes answers with citations — all orchestrated by a LangGraph stateful agent. It is benchmarked against a standard single-pass RAG baseline across retrieval quality, faithfulness, and latency.
+The system decomposes complex questions into sub-queries, retrieves evidence across documents iteratively, and synthesizes answers with citations — all orchestrated by a LangGraph stateful agent. It can be benchmarked against a standard single-pass RAG baseline across retrieval quality, faithfulness, and latency.
 
 ---
 
@@ -24,8 +24,8 @@ The system decomposes complex questions into sub-queries, retrieves evidence acr
                         └────────────┬─────────────────┘  passages
                                      │
                         ┌────────────▼─────────────────┐
-                        │     check_sufficiency         │  LLM judges: is evidence
-                        │  (LangGraph node)             │  enough to answer?
+                        │     check_sufficiency         │  LLM judges the evidence and
+                        │  (LangGraph node)             │  proposes follow-up queries
                         └──────┬─────────────┬─────────┘
                      sufficient│             │insufficient (up to max_iterations)
                         ┌──────▼──────────┐  │
@@ -41,11 +41,11 @@ The system decomposes complex questions into sub-queries, retrieves evidence acr
 ## Features
 
 - **Query decomposition** — LLM breaks complex multi-hop questions into focused sub-questions
-- **Iterative retrieval** — loops back if evidence is insufficient (configurable max iterations)
-- **Source citations** — every answer includes `[document_name]` inline citations
+- **Iterative retrieval** — when evidence falls short, the LLM proposes new queries and the agent retrieves again (configurable max iterations)
+- **Source citations** — answers cite `[document_name]` inline, and citation accuracy is measured
 - **Pluggable LLMs** — Ollama (local), OpenAI, Anthropic via `config.yaml`
 - **Persistent vector store** — ChromaDB with HuggingFace `all-MiniLM-L6-v2` embeddings
-- **Evaluation suite** — Precision@k, Recall@k, MRR, context recall, faithfulness (LLM-as-judge)
+- **Evaluation suite** — precision, recall, MRR, citation accuracy, faithfulness (LLM-as-judge), latency
 - **REST API** — FastAPI with `/ingest`, `/query`, `/compare` endpoints
 - **Streamlit UI** — side-by-side comparison with metrics dashboard
 
@@ -150,48 +150,58 @@ retrieval:
 
 agent:
   max_iterations: 3     # max retrieve-check loops
-  min_evidence_docs: 3  # docs before attempting answer
+  top_k_per_query: 3    # passages per sub-question
+  rerank: false         # cross-encoder reranking
+  hyde: false           # Hypothetical Document Embeddings
 ```
 
 ---
 
 ## Evaluation
 
-Run a batch comparison on a set of questions:
-
-```python
-from src.agents import run_agent
-from src.rag import BaselineRAG
-from src.evaluation import Evaluator
-
-rag = BaselineRAG()
-evaluator = Evaluator()
-
-questions = [
-    "What is the relationship between CO2 levels and temperature?",
-    "How has the cost of solar energy changed over time?",
-]
-
-results = evaluator.batch_compare(
-    questions=questions,
-    agent_runner=run_agent,
-    baseline_runner=rag.query,
-)
-
-summary = Evaluator.aggregate(results)
-print(summary)
+```bash
+python scripts/evaluate.py --output results/evaluation.json
 ```
 
-### Metrics
+This indexes the sample documents into a separate collection and runs both pipelines on
+the labelled questions in `data/eval_questions.json`. Both use the same model and answer
+prompt, so differences come from decomposition and iterative retrieval.
 
 | Metric | Description |
 |--------|-------------|
-| `precision@k` | Fraction of retrieved docs that are relevant |
-| `recall@k` | Fraction of relevant docs that were retrieved |
-| `mrr` | Mean Reciprocal Rank of first relevant doc |
-| `context_recall_proxy` | Fraction of retrieved passages referenced in answer |
-| `faithfulness` | LLM-as-judge: how grounded the answer is in context (0–1) |
 | `latency_s` | End-to-end wall clock time |
+| `n_retrieved` | Passages given to the LLM |
+| `precision` | Fraction of retrieved passages that come from a relevant document |
+| `recall` | Fraction of relevant documents with at least one retrieved passage |
+| `mrr` | Reciprocal rank of the first passage from a relevant document |
+| `citation_accuracy` | Fraction of cited file names that were actually retrieved |
+| `faithfulness` | LLM-as-judge: how grounded the answer is in its passages (0-1) |
+
+### Results
+
+Means over the 8 bundled questions, with `mistral` (7B) on an RTX 4050 Laptop GPU.
+Full answers are in [results/evaluation.json](results/evaluation.json).
+
+| Metric | Agentic | Baseline |
+|--------|--------:|---------:|
+| Latency (s) | 19.3 | **10.6** |
+| Passages retrieved | 5.75 | 6.00 |
+| Precision | **0.96** | 0.90 |
+| Recall | 1.00 | 1.00 |
+| MRR | 1.00 | 1.00 |
+| Citation accuracy | 1.00 | 1.00 |
+| Faithfulness | **0.94** | 0.85 |
+
+The agent takes about 1.8x as long. Its precision and faithfulness are slightly higher,
+but this run is too small to show a real advantage:
+
+- Three short documents (17 chunks) are easy to search, so both pipelines reach full recall.
+- The faithfulness gap comes from 2 of the 8 questions; the other 6 are ties.
+- The judge is the same 7B model that writes the answers, and some of its reasons mark
+  answers down for missing information rather than for unsupported claims.
+- `citation_accuracy` checks that a cited file was retrieved, not that it supports the claim.
+
+A meaningful comparison needs a larger corpus, more multi-hop questions and a stronger judge.
 
 ---
 
@@ -206,16 +216,23 @@ print(summary)
 │   ├── rag/
 │   │   ├── store.py        # ChromaDB vector store wrapper
 │   │   ├── ingestion.py    # Document loading & chunking
+│   │   ├── prompts.py      # Answer prompt shared by both pipelines
+│   │   ├── hyde.py         # Optional HyDE retrieval
+│   │   ├── reranker.py     # Optional cross-encoder reranking
 │   │   └── baseline.py     # Single-pass RAG
 │   ├── evaluation/
 │   │   └── metrics.py      # Retrieval + faithfulness metrics
 │   └── utils/
-│       └── config.py       # YAML config loader
+│       ├── config.py       # YAML config loader
+│       └── llm.py          # LLM construction and JSON parsing
 ├── app/
 │   ├── api.py              # FastAPI REST server
 │   └── ui.py               # Streamlit demo UI
 ├── data/
-│   └── sample_docs/        # Sample documents (3 included)
+│   ├── sample_docs/        # Sample documents (3 included)
+│   └── eval_questions.json # Labelled evaluation questions
+├── scripts/                # quickstart.py, evaluate.py
+├── results/                # Saved evaluation output
 ├── tests/                  # pytest test suite
 ├── main.py                 # CLI entrypoint
 ├── config.yaml             # Main configuration
@@ -246,7 +263,7 @@ START → decompose_query → retrieve_evidence → check_sufficiency
                                            synthesize_answer → END
 ```
 
-State is accumulated across iterations — retrieved documents are deduplicated by content hash on each loop.
+State is accumulated across iterations — retrieved passages are deduplicated by content on each loop.
 
 ---
 

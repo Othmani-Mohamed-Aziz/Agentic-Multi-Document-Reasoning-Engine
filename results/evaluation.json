@@ -1,0 +1,307 @@
+{
+  "model": "mistral",
+  "summary": {
+    "n_samples": 8,
+    "agentic": {
+      "latency_s": 19.2561,
+      "n_retrieved": 5.75,
+      "precision": 0.9583,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "citation_accuracy": 1.0,
+      "faithfulness": 0.9437
+    },
+    "baseline": {
+      "latency_s": 10.6203,
+      "n_retrieved": 6.0,
+      "precision": 0.8958,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "citation_accuracy": 1.0,
+      "faithfulness": 0.85
+    }
+  },
+  "results": [
+    {
+      "question": "How much has global sea level risen since 1900, and how fast is it rising now?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 14.693,
+        "n_retrieved": 4,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The answer directly and accurately references the provided context regarding the increase in global sea level and its link to human activities.",
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " The global sea level has risen by about 20 cm since 1900, and it is currently rising at a faster rate. From 2006-2015, the rate of sea level rise accelerated to 3.6 mm per year compared to 1.4 mm per year throughout most of the 20th century [climate_report.txt]. However, the exact amount of sea level rise since 1900 and the current rate of rise are subject to ongoing monitoring and research.\n\nThe evidence suggests that the increase in global sea level is linked to human activities, particularly the burning of fossil fuels, which contribute to global warming [climate_report.txt].",
+        "sub_questions": [
+          "What is the historical trend of global sea level rise since 1900?",
+          "What is the current rate of global sea level rise?"
+        ],
+        "iterations": 1
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 6.859,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The provided answer directly quotes the context regarding the sea level rise since 1900 and the acceleration of the rate of rise over the period 2006-2015.",
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " The global sea level has risen by about 20 cm since 1900, and the rate of rise has accelerated to 3.6 mm per year over the period 2006-2015, compared with 1.4 mm per year throughout most of the 20th century [climate_report.txt]. However, the current rate of sea level rise is not explicitly stated in the provided evidence."
+      },
+      "delta_latency_s": 7.834
+    },
+    {
+      "question": "What is RLHF and why is it used?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 15.279,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The context directly mentions that RLHF is a technique used in AI research to align LLMs with human preferences, improving their instruction-following capabilities and reducing harmful outputs.",
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " RLHF (Reinforcement Learning from Human Feedback) is a technique used in AI research to align large language models (LLMs) with human preferences, improving their instruction-following capabilities and reducing harmful outputs [ai_research_trends.txt]. The evidence does not provide a specific reason why RLHF is used, but it can be inferred that it is used to ensure that AI models behave in a manner that is beneficial and aligned with human values.",
+        "sub_questions": [
+          "Define RLHF",
+          "Explain the purpose or use of RLHF",
+          "What is the context or field in which RLHF is used?",
+          "Can you provide more details about how RLHF improves instruction-following capabilities and reduces harmful outputs?"
+        ],
+        "iterations": 2
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 7.852,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The answer directly and explicitly references the provided context, stating that RLHF is a standard technique for aligning LLMs with human preferences as stated in the [ai_research_trends.txt] text.",
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " RLHF (Reinforcement Learning from Human Feedback) is a standard technique used in AI research to align Large Language Models (LLMs) with human preferences, as stated in [ai_research_trends.txt]. Its purpose is to improve the instruction-following capabilities of models and reduce harmful outputs. However, the provided evidence does not explicitly state why RLHF is used, but it can be inferred that it is used to ensure that AI models behave in a manner that is more aligned with human values and expectations."
+      },
+      "delta_latency_s": 7.427
+    },
+    {
+      "question": "How much has the cost of utility-scale solar and onshore wind fallen since 2010?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 15.705,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "faithfulness_reason": "All claims in the answer are directly supported by the provided context",
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " The cost of utility-scale solar and onshore wind has significantly decreased since 2010. According to the [renewable_energy.txt] report, the cost of utility-scale solar PV has fallen by 90% since 2010, making it the cheapest source of electricity in history in many regions. Onshore wind costs have also fallen by 70% since 2010 [renewable_energy.txt]. However, specific numerical comparisons of the costs between 2010 and the most recent data are not provided in the evidence.",
+        "sub_questions": [
+          "What is the cost of utility-scale solar in 2010?",
+          "What is the cost of utility-scale solar in the most recent year available?",
+          "What is the cost of onshore wind in 2010?",
+          "What is the cost of onshore wind in the most recent year available?"
+        ],
+        "iterations": 1
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 9.805,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The answer accurately and directly references the provided context, stating the percentage decrease in cost for both utility-scale solar and onshore wind since 2010.",
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " The cost of utility-scale solar and onshore wind has significantly fallen since 2010. According to the evidence [renewable_energy.txt], the cost of utility-scale solar PV has fallen by 90% since 2010, making it the cheapest source of electricity in many regions. Onshore wind costs have fallen by 70% since 2010 [renewable_energy.txt]. However, the evidence does not provide specific information about the cost changes for onshore wind since 2010, only the overall reduction since 2010. For a more precise answer, additional evidence focusing on the cost changes of onshore wind since 2010 would be needed."
+      },
+      "delta_latency_s": 5.9
+    },
+    {
+      "question": "Which frameworks are commonly used to build agentic AI systems?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 19.049,
+        "n_retrieved": 5,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The text directly mentions LangGraph, AutoGen, and CrewAI as popular frameworks for building multi-agent systems.",
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " The evidence provided suggests that LangGraph, AutoGen, and CrewAI are commonly used frameworks for building agentic AI systems [ai_research_trends.txt]. However, the text does not explicitly mention any other frameworks commonly used for building agentic AI systems. Therefore, the answer is limited to the mentioned frameworks.",
+        "sub_questions": [
+          "What are some examples of frameworks used for building AI systems?",
+          "Which of these frameworks are particularly suitable for agentic AI systems?",
+          "Which frameworks are commonly used to build agentic AI systems that focus on multi-agent interactions?",
+          "Can you provide examples of frameworks used for building agentic AI systems that are capable of maintaining state across multiple steps, using tools and external APIs, breaking complex tasks into sub-tasks, and reflecting on and correcting their own outputs?",
+          "Are there any specific frameworks mentioned for building agentic AI systems that focus on maintaining state across multiple steps, using tools and external APIs, breaking complex tasks into sub-tasks, and reflecting on and correcting their own outputs?",
+          "Can you provide more information about the frameworks LangGraph, AutoGen, and CrewAI, and their suitability for building agentic AI systems?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 7.07,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.5,
+        "faithfulness_reason": "The provided context primarily discusses large language models, foundation models, open-weight models, and evaluation benchmarks, while only mentioning LangGraph, AutoGen, and CrewAI as frameworks for building multi-agent systems. No other frameworks for building agentic AI systems are explicitly mentioned.",
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " The evidence provided does not explicitly mention specific frameworks for building agentic AI systems beyond LangGraph, AutoGen, and CrewAI [ai_research_trends.txt]. However, it's important to note that the research trends discussed in the provided passages primarily focus on large language models, foundation models, open-weight models, and evaluation benchmarks, rather than agentic AI systems in general. Therefore, the information missing is a more comprehensive list of frameworks for building agentic AI systems."
+      },
+      "delta_latency_s": 11.979
+    },
+    {
+      "question": "What does limiting warming to 1.5 degrees require, and how far have solar capacity and battery storage progressed?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 26.509,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.8,
+        "faithfulness_reason": "The answer accurately reflects the context by stating that renewable energy deployment has accelerated and solar and wind capacity are growing at record rates, which is supported by the provided context. However, it does not provide specific information on whether solar capacity and battery storage have progressed enough to meet the requirements for limiting warming to 1.5 degrees Celsius, which is not directly stated in the provided context.",
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " To limit warming to 1.5 degrees Celsius, global net CO2 emissions must reach zero by around 2050, requiring rapid, far-reaching transitions in energy, land use, transport, and industry [climate_report.txt]. Renewable energy deployment has accelerated, with solar and wind capacity growing at record rates.\n\nSolar capacity has exceeded 1 terawatt (TW) globally, a milestone reached in 2022 after over 40 years of growth [renewable_energy.txt]. The cost of utility-scale solar photovoltaic (PV) has fallen by 90% since 2010, making it the cheapest source of electricity in many regions [renewable_energy.txt]. Bifacial solar panels, which capture light from both sides, have improved efficiency by 10-20% [renewable_energy.txt].\n\nBattery storage has also progressed significantly. Lithium-ion battery costs have fallen by 97% since 1991, and grid-scale battery storage deployments exceeded 100 GWh annually in 2023 [renewable_energy.txt]. Pumped hydro remains the largest form of energy storage globally, but alternative storage technologies including iron-air, flow batteries, and compressed air are emerging [renewable_energy.txt].\n\nHowever, the evidence does not provide specific information on how far solar capacity and battery storage have progressed towards meeting the requirements for limiting warming to 1.5 degrees Celsius. More information is needed on the rate of CO2 emissions reduction and the deployment of renewable energy and storage technologies on a global scale.",
+        "sub_questions": [
+          "What does limiting global warming to 1.5 degrees entail?",
+          "What are the current requirements for limiting global warming to 1.5 degrees?",
+          "How far has solar capacity progressed as of the latest data?",
+          "What is the current state of battery storage technology in terms of progress?"
+        ],
+        "iterations": 1
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 15.459,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.8,
+        "faithfulness_reason": "The answer accurately reflects the context, with most claims directly supported by the provided texts. However, it does not provide specific information on the progress of battery storage in relation to the 2050 target for zero emissions.",
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " To limit warming to 1.5 degrees Celsius, global net CO2 emissions must reach zero by around 2050, requiring rapid, far-reaching transitions in energy, land use, transport, and industry [climate_report.txt]. Solar capacity has grown exponentially over the past decade, with global installed solar PV capacity exceeding 1 terawatt (TW) in 2022 [renewable_energy.txt]. The cost of utility-scale solar PV has fallen by 90% since 2010, making it the cheapest source of electricity in many regions. Solar installations are led by China, followed by the United States, European Union, India, and Japan [renewable_energy.txt]. Battery storage, particularly lithium-ion batteries, has also seen significant progress, with costs falling by 97% since 1991 and annual deployments exceeding 100 GWh in 2023 [renewable_energy.txt]. However, the evidence does not provide specific information on the progress of battery storage in relation to the 2050 target for zero emissions. The Arctic is warming at more than twice the global average rate, and sea level rise has accelerated [climate_report.txt]."
+      },
+      "delta_latency_s": 11.05
+    },
+    {
+      "question": "Compare the current atmospheric CO2 concentration with the climate targets set by the European Green Deal.",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 25.591,
+        "n_retrieved": 4,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "faithfulness_reason": "Every claim in the answer is directly supported by the context",
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " The current atmospheric CO2 concentration is over 420 ppm [climate_report.txt], which is significantly higher than the pre-industrial level of about 280 ppm. In comparison, the European Green Deal aims to achieve climate neutrality by 2050 [renewable_energy.txt], which requires global net CO2 emissions to reach zero. However, the evidence does not provide specific CO2 concentration targets set by the European Green Deal for comparison.\n\nRegarding global temperatures, they have risen by approximately 1.1 degrees Celsius since pre-industrial times [climate_report.txt], which is higher than the target of limiting warming to 1.5°C set by the European Green Deal and other climate agreements.\n\nThe evidence also indicates that the Arctic is warming at more than twice the global average rate and sea level rise has accelerated [climate_report.txt], which are consequences of increased CO2 concentrations and global warming.\n\nIn summary, the current atmospheric CO2 concentration is higher than the pre-industrial level and the target set by the European Green Deal, and global temperatures have already exceeded the 1.5°C target set by the European Green Deal.",
+        "sub_questions": [
+          "What is the current atmospheric CO2 concentration?",
+          "What are the climate targets set by the European Green Deal regarding CO2 concentration?",
+          "What are the specific CO2 concentration targets set by the European Green Deal?",
+          "What are the CO2 emission reduction targets set by the European Green Deal to achieve climate neutrality by 2050?",
+          "What are the specific CO2 concentration targets set by the European Green Deal in the context of achieving climate neutrality by 2050?",
+          "What are the CO2 concentration targets set by the European Green Deal to limit warming to 1.5°C?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 8.256,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "faithfulness_reason": "All claims in the answer are directly supported by the context",
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " The current atmospheric CO2 concentration is over 420 ppm, significantly higher than the pre-industrial levels of about 280 ppm [climate_report.txt]. The European Green Deal aims for climate neutrality by 2050, which requires global net CO2 emissions to reach zero [climate_report.txt, renewable_energy.txt]. However, the evidence does not directly compare the current CO2 concentration with the climate targets set by the European Green Deal, and it is missing specific information about the CO2 concentration levels that the European Green Deal aims to achieve."
+      },
+      "delta_latency_s": 17.335
+    },
+    {
+      "question": "What early warning or adaptation measures exist for extreme weather, and which AI model types can understand both images and text?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 19.706,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.75,
+        "faithfulness_reason": "The answer correctly identifies the adaptation measures for extreme weather events and the advancements in AI models, but it does not provide a direct connection between the AI models and early warning systems for extreme weather events.",
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " Early warning or adaptation measures for extreme weather events include coastal defenses, heat-resilient urban planning, drought-resilient crop varieties, and early warning systems [climate_report.txt]. Regarding AI models, Retrieval-Augmented Generation (RAG) systems can reduce hallucinations and improve factual accuracy by combining LLMs with external knowledge retrieval [ai_research_trends.txt]. Multi-modal models can understand both images and text, performing tasks such as image captioning, visual question answering, and document understanding [ai_research_trends.txt]. Agentic AI systems, a significant research frontier, maintain state across multiple steps, use tools and external APIs, break complex tasks into sub-tasks, and reflect on and correct their own outputs [ai_research_trends.txt]. The development and deployment of large language models (LLMs) have seen significant growth in the past two years [ai_research_trends.txt]. However, the evidence does not provide specific information about AI models that can understand both images and text and are applicable to early warning systems for extreme weather events.",
+        "sub_questions": [
+          "What are the early warning measures for extreme weather?",
+          "What are the adaptation measures for extreme weather?",
+          "Which AI models can understand images?",
+          "Which AI models can understand text?"
+        ],
+        "iterations": 1
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 16.716,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.5,
+        "faithfulness_reason": "The answer correctly identifies adaptation measures and AI research trends, but it does not provide information about AI models designed specifically for understanding and predicting extreme weather events, which is not directly supported by the provided context.",
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " Early warning or adaptation measures for extreme weather events include coastal defenses, heat-resilient urban planning, drought-resilient crop varieties, and early warning systems [climate_report.txt]. In terms of AI models, Agentic AI Systems, Retrieval-Augmented Generation (RAG) systems, and Multi-modal Models can understand both images and text. Agentic AI Systems are capable of maintaining state across multiple steps, using tools and external APIs, breaking complex tasks into sub-tasks, and reflecting on and correcting their own outputs [ai_research_trends.txt]. RAG systems combine LLMs with external knowledge retrieval to improve factual accuracy [ai_research_trends.txt]. Multi-modal Models can perform tasks such as image captioning, visual question answering, and document understanding [ai_research_trends.txt]. However, the evidence does not provide specific information about AI models designed specifically for understanding and predicting extreme weather events."
+      },
+      "delta_latency_s": 2.99
+    },
+    {
+      "question": "Name one major recent advance each in language model evaluation, wind turbine technology, and climate attribution science.",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 17.517,
+        "n_retrieved": 9,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "faithfulness_reason": "Each claim in the answer is directly supported by the provided context",
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " One major recent advance each in language model evaluation, wind turbine technology, and climate attribution science are as follows:\n\n1. Language Model Evaluation: The development of RAGAS (Retrieval-Augmented Generation Assessment) as a framework for evaluating Retrieval-Augmented Generation (RAG) systems, which combine large language models with external knowledge retrieval to improve factual accuracy [ai_research_trends.txt].\n\n2. Wind Turbine Technology: The use of floating offshore wind platforms enabling deployment in deep waters, a significant innovation for offshore wind energy [renewable_energy.txt].\n\n3. Climate Attribution Science: The increased ability to link climate change to specific weather events with greater confidence [climate_report.txt].",
+        "sub_questions": [
+          "What are some major recent advances in language model evaluation?",
+          "What are the recent advancements in wind turbine technology?",
+          "What are the significant recent advancements in climate attribution science?"
+        ],
+        "iterations": 1
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 12.945,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "faithfulness_reason": "Each claim in the answer is directly supported by the provided context",
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "answer": " One major recent advance each in language model evaluation, wind turbine technology, and climate attribution science are as follows:\n\n1. Language Model Evaluation: The development of RAGAS (Retrieval-Augmented Generation Assessment) as a framework for evaluating Retrieval-Augmented Generation (RAG) systems across dimensions of faithfulness, answer relevance, and context precision [ai_research_trends.txt].\n\n2. Wind Turbine Technology: Innovations in wind technology include the use of floating offshore wind platforms for deployment in deep waters, the increase in turbine heights to 200+ meters for accessing stronger and more consistent winds, and the growth of turbine capacity to 15+ MW for offshore installations [renewable_energy.txt].\n\n3. Climate Attribution Science: The ability to link climate change to specific weather events with greater confidence, such as the increase in the frequency and intensity of extreme heat events, heavy precipitation, and tropical cyclones [climate_report.txt]."
+      },
+      "delta_latency_s": 4.572
+    }
+  ]
+}

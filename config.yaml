@@ -1,9 +1,10 @@
 llm:
   provider: ollama           # ollama | openai | anthropic
-  model: mistral             # mistral | llama3.1 | gpt-4o-mini | claude-haiku-4-5-20251001
+  model: mistral             # mistral | llama3.1 | gpt-4o-mini | claude-haiku-5-5
   base_url: http://localhost:11434
   temperature: 0.0
-  max_tokens: 2048
+  max_tokens: 1024
+  num_ctx: 8192              # Ollama context window; must fit all evidence + the answer
 
 embeddings:
   provider: sentence_transformers
@@ -11,7 +12,7 @@ embeddings:
 
 vector_store:
   provider: chroma
-  persist_dir: ./data/chroma_db
+  persist_dir: data/chroma_db   # relative to the project root
   collection_name: documents
 
 ingestion:
@@ -20,20 +21,11 @@ ingestion:
   separators: ["\n\n", "\n", ". ", " "]
 
 retrieval:
-  top_k: 6
-  score_threshold: 0.3
+  top_k: 6                   # passages for the baseline
 
 agent:
   max_iterations: 3          # max retrieve-check loops
-  min_evidence_docs: 3       # minimum docs before attempting answer
+  top_k_per_query: 3         # passages per sub-question
   rerank: false              # cross-encoder reranking (slower, higher precision)
   hyde: false                # Hypothetical Document Embeddings retrieval
 
-evaluation:
-  faithfulness_model: ollama/mistral
-  sample_size: 20
-
-api:
-  host: 0.0.0.0
-  port: 8000
-  reload: true

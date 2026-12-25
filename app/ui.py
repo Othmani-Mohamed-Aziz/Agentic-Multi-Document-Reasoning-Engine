@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -9,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import streamlit as st
 
 from src.agents import run_agent
-from src.rag import BaselineRAG, ingest_documents, VectorStore
 from src.evaluation import Evaluator
+from src.rag import BaselineRAG, VectorStore, ingest_documents
 from src.utils.config import load_config
 
 st.set_page_config(
@@ -46,7 +47,6 @@ with st.sidebar:
         accept_multiple_files=True,
     )
     if uploaded and st.button("Index uploaded documents"):
-        import tempfile, os
         with tempfile.TemporaryDirectory() as tmpdir:
             for f in uploaded:
                 (Path(tmpdir) / f.name).write_bytes(f.read())
@@ -139,25 +139,11 @@ if st.button("Submit", type="primary") and question.strip():
         with st.spinner("Evaluating..."):
             metrics = evaluator.compare(a_result, b_result)
 
-        m_col1, m_col2, m_col3 = st.columns(3)
-        m_col1.metric(
-            "Agentic Latency",
-            f"{metrics['agentic']['latency_s']}s",
-            delta=f"{-metrics['delta_latency_s']}s vs baseline",
-            delta_color="inverse",
-        )
-        m_col2.metric(
-            "Context Recall (Agentic)",
-            f"{metrics['agentic'].get('context_recall_proxy', 0):.2f}",
-        )
-        m_col3.metric(
-            "Context Recall (Baseline)",
-            f"{metrics['baseline'].get('context_recall_proxy', 0):.2f}",
-        )
-
-        faith_a = metrics["agentic"].get("faithfulness", {}).get("score")
-        faith_b = metrics["baseline"].get("faithfulness", {}).get("score")
-        if faith_a is not None:
-            st.metric("Faithfulness (Agentic)", f"{faith_a:.2f}")
-        if faith_b is not None:
-            st.metric("Faithfulness (Baseline)", f"{faith_b:.2f}")
+        st.caption(f"Agentic latency vs baseline: {metrics['delta_latency_s']:+.1f}s")
+        st.table({
+            label: {
+                key: "N/A" if metrics[name][key] is None else f"{metrics[name][key]:.2f}"
+                for key in ("latency_s", "n_retrieved", "citation_accuracy", "faithfulness")
+            }
+            for label, name in (("Agentic", "agentic"), ("Baseline", "baseline"))
+        })

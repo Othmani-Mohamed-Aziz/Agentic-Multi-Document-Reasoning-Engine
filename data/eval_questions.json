@@ -1,0 +1,10 @@
+[
+  {"question": "How much has global sea level risen since 1900, and how fast is it rising now?", "relevant_sources": ["climate_report.txt"]},
+  {"question": "What is RLHF and why is it used?", "relevant_sources": ["ai_research_trends.txt"]},
+  {"question": "How much has the cost of utility-scale solar and onshore wind fallen since 2010?", "relevant_sources": ["renewable_energy.txt"]},
+  {"question": "Which frameworks are commonly used to build agentic AI systems?", "relevant_sources": ["ai_research_trends.txt"]},
+  {"question": "What does limiting warming to 1.5 degrees require, and how far have solar capacity and battery storage progressed?", "relevant_sources": ["climate_report.txt", "renewable_energy.txt"]},
+  {"question": "Compare the current atmospheric CO2 concentration with the climate targets set by the European Green Deal.", "relevant_sources": ["climate_report.txt", "renewable_energy.txt"]},
+  {"question": "What early warning or adaptation measures exist for extreme weather, and which AI model types can understand both images and text?", "relevant_sources": ["climate_report.txt", "ai_research_trends.txt"]},
+  {"question": "Name one major recent advance each in language model evaluation, wind turbine technology, and climate attribution science.", "relevant_sources": ["ai_research_trends.txt", "renewable_energy.txt", "climate_report.txt"]}
+]

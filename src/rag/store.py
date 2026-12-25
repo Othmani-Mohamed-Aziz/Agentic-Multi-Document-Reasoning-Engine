@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from pathlib import Path
+import hashlib
 from typing import Any
 
 import chromadb
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 
-from src.utils.config import load_config
+from src.utils.config import PROJECT_ROOT, load_config
 
 
 def _make_embeddings(cfg: dict) -> HuggingFaceEmbeddings:
@@ -26,7 +26,9 @@ class VectorStore:
     def __init__(self, cfg: dict | None = None):
         self._cfg = cfg or load_config()
         vs_cfg = self._cfg.get("vector_store", {})
-        self._persist_dir = str(Path(vs_cfg.get("persist_dir", "./data/chroma_db")).resolve())
+        self._persist_dir = str(
+            (PROJECT_ROOT / vs_cfg.get("persist_dir", "data/chroma_db")).resolve()
+        )
         self._collection = vs_cfg.get("collection_name", "documents")
         self._embeddings = _make_embeddings(self._cfg)
         self._client: chromadb.PersistentClient | None = None
@@ -47,7 +49,14 @@ class VectorStore:
         return self._store
 
     def add_documents(self, docs: list[Any]) -> None:
-        self._get_store().add_documents(docs)
+        """Add documents under content-derived IDs, so re-indexing never duplicates."""
+        by_id = {
+            hashlib.sha256(
+                f"{d.metadata.get('source', '')}\0{d.page_content}".encode()
+            ).hexdigest(): d
+            for d in docs
+        }
+        self._get_store().add_documents(list(by_id.values()), ids=list(by_id))
 
     def similarity_search(self, query: str, k: int | None = None) -> list[Any]:
         cfg_k = self._cfg.get("retrieval", {}).get("top_k", 6)

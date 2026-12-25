@@ -7,20 +7,21 @@ Run after `pip install -r requirements.txt` and `ollama pull mistral`.
 """
 from __future__ import annotations
 
+import copy
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from rich.console import Console
-from rich.panel import Panel
 from rich.markdown import Markdown
+from rich.panel import Panel
 
 console = Console()
 
 DEMO_QUESTIONS = [
-    "How do climate change trends and AI research relate to each other?",
-    "What has caused solar energy costs to drop so dramatically?",
+    "What does limiting warming to 1.5 degrees require, and how far has solar capacity progressed?",
+    "How much has the cost of solar energy fallen since 2010?",
 ]
 
 
@@ -32,12 +33,14 @@ def main():
     ))
 
     # 1. Load config & store
-    from src.utils.config import load_config
-    from src.rag import ingest_documents, VectorStore, BaselineRAG
     from src.agents import run_agent
     from src.evaluation import Evaluator
+    from src.rag import BaselineRAG, VectorStore, ingest_documents
+    from src.utils.config import load_config
 
-    cfg = load_config()
+    cfg = copy.deepcopy(load_config())
+    # Separate collection, so resetting it never touches your own index
+    cfg["vector_store"]["collection_name"] = "quickstart"
     store = VectorStore(cfg)
 
     # 2. Ingest sample docs
@@ -67,12 +70,13 @@ def main():
 
         # Compare
         metrics = evaluator.compare(a, b)
-        console.print(
-            f"\n  [bold]Metrics[/bold]  "
-            f"Latency delta: {metrics['delta_latency_s']:+.2f}s  |  "
-            f"Agentic ctx recall: {metrics['agentic'].get('context_recall_proxy', 0):.2f}  |  "
-            f"Baseline ctx recall: {metrics['baseline'].get('context_recall_proxy', 0):.2f}"
-        )
+        console.print(f"\n  [bold]Metrics[/bold]  Latency delta: {metrics['delta_latency_s']:+.2f}s")
+        for name in ("agentic", "baseline"):
+            m = metrics[name]
+            console.print(
+                f"    {name}: faithfulness={m['faithfulness']} "
+                f"citation_accuracy={m['citation_accuracy']} passages={m['n_retrieved']}"
+            )
 
     console.print("\n[bold green]Quickstart complete![/bold green]")
     console.print("  Run [cyan]python main.py ui[/cyan] to open the Streamlit interface.")

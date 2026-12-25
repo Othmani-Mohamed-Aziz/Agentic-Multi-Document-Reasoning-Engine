@@ -10,13 +10,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-_PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 @lru_cache(maxsize=1)
 def load_config(path: str | None = None) -> dict[str, Any]:
-    cfg_path = Path(path) if path else _PROJECT_ROOT / "config.yaml"
-    with open(cfg_path) as f:
+    cfg_path = Path(path) if path else PROJECT_ROOT / "config.yaml"
+    with open(cfg_path, encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
 
     # Allow env-var overrides for sensitive fields

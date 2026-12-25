@@ -34,7 +34,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run tests
-        run: pytest tests/ -v --tb=short
+        run: python -m pytest tests/ -v --tb=short
 
   lint:
     runs-on: ubuntu-latest
@@ -49,4 +49,4 @@ jobs:
         run: pip install ruff
 
       - name: Lint
-        run: ruff check src/ app/ tests/ main.py --select E,F,W --ignore E501
+        run: ruff check src/ app/ tests/ scripts/ main.py --select E,F,W --ignore E501

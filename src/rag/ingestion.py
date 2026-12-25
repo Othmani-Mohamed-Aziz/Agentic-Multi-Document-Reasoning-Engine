@@ -1,17 +1,16 @@
 from __future__ import annotations
 
 import logging
+from functools import partial
 from pathlib import Path
-from typing import Any
 
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.document_loaders import (
-    DirectoryLoader,
+    Docx2txtLoader,
     PyPDFLoader,
     TextLoader,
-    Docx2txtLoader,
 )
 from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from src.utils.config import load_config
 
@@ -19,8 +18,8 @@ logger = logging.getLogger(__name__)
 
 _LOADER_MAP = {
     ".pdf": PyPDFLoader,
-    ".txt": TextLoader,
-    ".md": TextLoader,
+    ".txt": partial(TextLoader, encoding="utf-8"),
+    ".md": partial(TextLoader, encoding="utf-8"),
     ".docx": Docx2txtLoader,
 }
 
@@ -30,29 +29,22 @@ def load_file(path: str | Path) -> list[Document]:
     loader_cls = _LOADER_MAP.get(p.suffix.lower())
     if loader_cls is None:
         raise ValueError(f"Unsupported file type: {p.suffix}")
-    loader = loader_cls(str(p))
-    docs = loader.load()
-    # Attach source metadata
+    docs = loader_cls(str(p)).load()
+    # Loaders store the full path; citations and metrics need the file name
     for d in docs:
-        d.metadata.setdefault("source", p.name)
+        d.metadata["source"] = p.name
     return docs
 
 
-def load_directory(directory: str | Path, glob: str = "**/*") -> list[Document]:
-    p = Path(directory)
+def load_directory(directory: str | Path) -> list[Document]:
     docs: list[Document] = []
-    for suffix, loader_cls in _LOADER_MAP.items():
-        pattern = f"**/*{suffix}"
+    for p in sorted(Path(directory).rglob("*")):
+        if not p.is_file() or p.suffix.lower() not in _LOADER_MAP:
+            continue
         try:
-            loader = DirectoryLoader(
-                str(p), glob=pattern, loader_cls=loader_cls, silent_errors=True
-            )
-            loaded = loader.load()
-            for d in loaded:
-                d.metadata.setdefault("source", Path(d.metadata.get("source", "")).name)
-            docs.extend(loaded)
+            docs.extend(load_file(p))
         except Exception as e:
-            logger.warning(f"Could not load {suffix} files from {p}: {e}")
+            logger.warning("Skipping %s: %s", p, e)
     return docs
 
 

@@ -1,6 +1,6 @@
 [build-system]
 requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.backends.legacy:build"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-rag"
@@ -10,9 +10,12 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [
-  { name = "Mohamed Aziz Othmani", email = "mohamedaziz.othmani@ensi-uma.tn" }
+  { name = "Mohamed Aziz Othmani" }
 ]
 keywords = ["rag", "langgraph", "llm", "question-answering", "agents"]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

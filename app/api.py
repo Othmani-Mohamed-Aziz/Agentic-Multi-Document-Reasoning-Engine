@@ -1,16 +1,17 @@
 from __future__ import annotations
 
 import logging
+import tempfile
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, UploadFile, File, BackgroundTasks
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from src.agents import run_agent
-from src.rag import BaselineRAG, ingest_documents, VectorStore
 from src.evaluation import Evaluator
+from src.rag import BaselineRAG, VectorStore, ingest_documents
 from src.utils.config import load_config
 
 logging.basicConfig(level=logging.INFO)
@@ -46,7 +47,7 @@ class QueryRequest(BaseModel):
 
 class CompareRequest(BaseModel):
     question: str
-    ground_truth_sources: list[str] | None = None
+    relevant_sources: list[str] | None = None
 
 
 class IngestRequest(BaseModel):
@@ -59,12 +60,12 @@ class IngestRequest(BaseModel):
 # ---------------------------------------------------------------------------
 
 @app.get("/health")
-async def health():
+def health():
     return {"status": "ok"}
 
 
 @app.post("/ingest")
-async def ingest(req: IngestRequest):
+def ingest(req: IngestRequest):
     try:
         n = ingest_documents(req.directory, store=_store, reset=req.reset, cfg=_cfg)
         return {"status": "ok", "chunks_indexed": n}
@@ -73,20 +74,23 @@ async def ingest(req: IngestRequest):
 
 
 @app.post("/ingest/file")
-async def ingest_file(file: UploadFile = File(...), reset: bool = False):
-    tmp = Path(f"/tmp/{file.filename}")
-    tmp.write_bytes(await file.read())
-    try:
-        n = ingest_documents(tmp, store=_store, reset=reset, cfg=_cfg)
-        return {"status": "ok", "chunks_indexed": n, "filename": file.filename}
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    finally:
-        tmp.unlink(missing_ok=True)
+def ingest_file(file: UploadFile = File(...), reset: bool = False):
+    # Keep only the final component: the client controls this name
+    name = Path(file.filename or "").name
+    if not name:
+        raise HTTPException(status_code=400, detail="Missing file name")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        path = Path(tmpdir) / name
+        path.write_bytes(file.file.read())
+        try:
+            n = ingest_documents(path, store=_store, reset=reset, cfg=_cfg)
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=str(e))
+    return {"status": "ok", "chunks_indexed": n, "filename": name}
 
 
 @app.post("/query")
-async def query(req: QueryRequest) -> dict[str, Any]:
+def query(req: QueryRequest) -> dict[str, Any]:
     if req.pipeline == "agentic":
         return run_agent(req.question, store=_store, cfg=_cfg)
     elif req.pipeline == "baseline":
@@ -100,10 +104,10 @@ async def query(req: QueryRequest) -> dict[str, Any]:
 
 
 @app.post("/compare")
-async def compare(req: CompareRequest) -> dict[str, Any]:
+def compare(req: CompareRequest) -> dict[str, Any]:
     agentic = run_agent(req.question, store=_store, cfg=_cfg)
     baseline = _baseline.query(req.question)
-    comparison = _evaluator.compare(agentic, baseline, req.ground_truth_sources)
+    comparison = _evaluator.compare(agentic, baseline, req.relevant_sources)
     return {
         "agentic_answer": agentic["answer"],
         "baseline_answer": baseline["answer"],

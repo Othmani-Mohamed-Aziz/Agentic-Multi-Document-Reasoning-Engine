@@ -1,100 +1,67 @@
-"""Tests for the agentic pipeline (mocked LLM for speed)."""
+"""Tests that run the real LangGraph graph against a scripted LLM."""
 from __future__ import annotations
 
 import json
-from unittest.mock import MagicMock, patch
 
-import pytest
 from langchain_core.documents import Document
 
-from src.agents.state import AgentState
+from src.agents import run_agent
+from src.agents.state import _merge_docs
+
+DOC_A = Document(page_content="A facts", metadata={"source": "a.txt"})
+DOC_B = Document(page_content="B facts", metadata={"source": "b.txt"})
 
 
-# ---------------------------------------------------------------------------
-# State reducer
-# ---------------------------------------------------------------------------
-
-def test_state_doc_deduplication():
-    from src.agents.state import _merge_docs
-    a = [Document(page_content="hello", metadata={})]
-    b = [Document(page_content="hello", metadata={}), Document(page_content="world", metadata={})]
-    merged = _merge_docs(a, b)
-    assert len(merged) == 2
-    assert merged[1].page_content == "world"
+def _plan(*queries):
+    return json.dumps({"sub_questions": list(queries)})
 
 
-# ---------------------------------------------------------------------------
-# Node: decompose_query
-# ---------------------------------------------------------------------------
-
-def test_decompose_query_valid_json():
-    cfg = {"llm": {"provider": "ollama", "model": "mistral", "base_url": "http://localhost:11434", "temperature": 0.0, "max_tokens": 512}}
-
-    with patch("src.agents.nodes._build_llm") as mock_llm_fn:
-        from langchain_core.output_parsers import StrOutputParser
-        mock_llm = MagicMock()
-        mock_llm_fn.return_value = mock_llm
-
-        from src.agents.nodes import make_nodes
-        nodes = make_nodes.__wrapped__ if hasattr(make_nodes, "__wrapped__") else None
-
-        # Test decompose logic directly
-        sub_qs_json = json.dumps({"sub_questions": ["Who is Alice?", "What did Alice do?"]})
-
-        # Simulate chain invoke
-        result_state: dict = {}
-        try:
-            parsed = json.loads(sub_qs_json)
-            result_state["sub_questions"] = parsed.get("sub_questions", [])
-        except Exception:
-            result_state["sub_questions"] = ["fallback"]
-
-        assert result_state["sub_questions"] == ["Who is Alice?", "What did Alice do?"]
+def _verdict(sufficient, *queries):
+    return json.dumps({"sufficient": sufficient, "follow_up_queries": list(queries)})
 
 
-def test_decompose_query_malformed_json_fallback():
-    malformed = "not json at all"
-    question = "What is the meaning of life?"
-    try:
-        import json
-        parsed = json.loads(malformed)
-        sub_qs = parsed.get("sub_questions", [question])
-    except Exception:
-        sub_qs = [question]
-    assert sub_qs == [question]
+def test_merge_docs_deduplicates():
+    assert _merge_docs([DOC_A], [DOC_A, DOC_B, DOC_B]) == [DOC_A, DOC_B]
 
 
-# ---------------------------------------------------------------------------
-# Route function
-# ---------------------------------------------------------------------------
+def test_decomposes_and_answers_from_all_documents(script_llm, make_store, cfg):
+    prompts = script_llm(_plan("qa", "qb"), _verdict(True), "answer [a.txt] [b.txt]")
+    store = make_store({"qa": [DOC_A], "qb": [DOC_B]})
 
-def test_route_sufficient():
-    from src.agents.graph import _route_after_check
-    state: AgentState = {
-        "question": "q",
-        "sub_questions": [],
-        "retrieved_docs": [],
-        "evidence_summary": "",
-        "answer": "",
-        "sources": [],
-        "iteration": 1,
-        "sufficient": True,
-        "pipeline": "agentic_rag",
-    }
-    assert _route_after_check(state) == "synthesize_answer"
+    result = run_agent("question", store=store, cfg=cfg)
+
+    assert store.queries == ["qa", "qb"]
+    assert result["sources"] == ["a.txt", "b.txt"]
+    assert result["answer"] == "answer [a.txt] [b.txt]"
+    assert result["iterations"] == 1
+    assert "A facts" in prompts[-1] and "B facts" in prompts[-1]
 
 
-def test_route_insufficient():
-    from src.agents.graph import _route_after_check
-    state: AgentState = {
-        "question": "q",
-        "sub_questions": [],
-        "retrieved_docs": [],
-        "evidence_summary": "",
-        "answer": "",
-        "sources": [],
-        "iteration": 1,
-        "sufficient": False,
-        "pipeline": "agentic_rag",
-    }
-    assert _route_after_check(state) == "retrieve_evidence"
+def test_insufficient_evidence_triggers_only_the_follow_up_query(script_llm, make_store, cfg):
+    script_llm(_plan("qa"), _verdict(False, "qb"), _verdict(True), "done")
+    store = make_store({"qa": [DOC_A], "qb": [DOC_B]})
+
+    result = run_agent("question", store=store, cfg=cfg)
+
+    assert store.queries == ["qa", "qb"]
+    assert result["iterations"] == 2
+    assert result["retrieved_docs"] == [DOC_A, DOC_B]
+
+
+def test_stops_at_max_iterations(script_llm, make_store, cfg):
+    script_llm(_plan("q1"), _verdict(False, "q2"), _verdict(False, "q3"), "done")
+    result = run_agent("question", store=make_store({}), cfg=cfg)
+    assert result["iterations"] == 3
+
+
+def test_repeated_follow_up_does_not_loop(script_llm, make_store, cfg):
+    script_llm(_plan("qa"), _verdict(False, "QA"), "done")
+    result = run_agent("question", store=make_store({"qa": [DOC_A]}), cfg=cfg)
+    assert result["iterations"] == 1
+
+
+def test_unusable_plan_falls_back_to_original_question(script_llm, make_store, cfg):
+    script_llm("not json", _verdict(True), "done")
+    store = make_store({"question": [DOC_A]})
+    assert run_agent("question", store=store, cfg=cfg)["sub_questions"] == ["question"]
+    assert store.queries == ["question"]

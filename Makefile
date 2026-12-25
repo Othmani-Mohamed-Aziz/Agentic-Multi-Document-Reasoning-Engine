@@ -31,14 +31,14 @@ evaluate:
 
 # ── Tests & lint ──────────────────────────────────────────────────────────────
 test:
-	pytest tests/ -v
+	python -m pytest tests/ -v
 
 test-cov:
-	pytest tests/ -v --cov=src --cov-report=html
+	python -m pytest tests/ -v --cov=src --cov-report=html
 	@echo "Coverage report: htmlcov/index.html"
 
 lint:
-	ruff check src/ app/ tests/ main.py --select E,F,W --ignore E501
+	ruff check src/ app/ tests/ scripts/ main.py --select E,F,W --ignore E501
 
 # ── Docker ───────────────────────────────────────────────────────────────────
 docker-up:

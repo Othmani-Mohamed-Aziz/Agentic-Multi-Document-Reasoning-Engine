@@ -1,33 +1,37 @@
 from __future__ import annotations
 
 from typing import Annotated
-from typing_extensions import TypedDict
 
 from langchain_core.documents import Document
+from typing_extensions import TypedDict
 
 
 def _merge_docs(a: list[Document], b: list[Document]) -> list[Document]:
-    """Deduplicate by page_content when merging retrieved doc lists."""
+    """Append documents from ``b`` whose content is not already in ``a``."""
+    merged = list(a)
     seen = {d.page_content for d in a}
-    return a + [d for d in b if d.page_content not in seen]
+    for d in b:
+        if d.page_content not in seen:
+            seen.add(d.page_content)
+            merged.append(d)
+    return merged
 
 
 class AgentState(TypedDict):
     # Input
     question: str
 
-    # Decomposition
+    # Every query issued so far, and the ones the next retrieval should run
     sub_questions: list[str]
+    pending_queries: list[str]
 
-    # Retrieval (accumulated across iterations)
+    # Accumulated across iterations
     retrieved_docs: Annotated[list[Document], _merge_docs]
 
-    # Synthesis
-    evidence_summary: str
+    # Output
     answer: str
     sources: list[str]
 
     # Control
     iteration: int
     sufficient: bool
-    pipeline: str

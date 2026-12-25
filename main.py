@@ -12,10 +12,10 @@ Usage:
 """
 from __future__ import annotations
 
-import sys
+import argparse
 import json
 import logging
-import argparse
+import sys
 
 logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -42,8 +42,8 @@ def cmd_baseline(args):
 
 def cmd_compare(args):
     from src.agents import run_agent
-    from src.rag import BaselineRAG
     from src.evaluation import Evaluator
+    from src.rag import BaselineRAG
 
     print("Running agentic pipeline...")
     a_result = run_agent(args.question)
