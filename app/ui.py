@@ -147,3 +147,6 @@ if st.button("Submit", type="primary") and question.strip():
             }
             for label, name in (("Agentic", "agentic"), ("Baseline", "baseline"))
         })
+        for label, name in (("Agentic", "agentic"), ("Baseline", "baseline")):
+            for claim in metrics[name]["unsupported_claims"] or []:
+                st.warning(f"{label}, not supported by its passages: {claim}")

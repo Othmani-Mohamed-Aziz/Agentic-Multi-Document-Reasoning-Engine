@@ -13,7 +13,7 @@ from src.utils.llm import build_llm, parse_json_object
 
 logger = logging.getLogger(__name__)
 
-MAX_SUB_QUESTIONS = 4
+MAX_SUB_QUESTIONS = 3
 MAX_FOLLOW_UPS = 2
 
 _DECOMPOSE_PROMPT = ChatPromptTemplate.from_messages([
@@ -21,8 +21,9 @@ _DECOMPOSE_PROMPT = ChatPromptTemplate.from_messages([
         "You break complex questions into simpler sub-questions that can each be "
         "answered by searching a document collection. "
         "Return ONLY a JSON object: {{\"sub_questions\": [\"...\", \"...\"]}} "
-        "with 2-4 self-contained strings. If the question is already simple, "
-        "return a list containing just the original question."
+        "with 2-3 self-contained strings. Each one asks about a single subject and names "
+        "it; never compare subjects inside a sub-question. If the question is already "
+        "simple, return a list containing just the original question."
     )),
     ("human", "Break this question into sub-questions:\n\n{question}"),
 ])
@@ -70,11 +71,6 @@ def make_nodes(store=None, cfg: dict | None = None):
         from src.rag.hyde import HyDERetriever
         store = HyDERetriever(store, cfg)
 
-    reranker = None
-    if agent_cfg.get("rerank", False):
-        from src.rag.reranker import CrossEncoderReranker
-        reranker = CrossEncoderReranker()
-
     json_llm = build_llm(cfg, json_mode=True, max_tokens=512)
     decompose_chain = _DECOMPOSE_PROMPT | json_llm | StrOutputParser()
     sufficiency_chain = _SUFFICIENCY_PROMPT | json_llm | StrOutputParser()
@@ -91,19 +87,17 @@ def make_nodes(store=None, cfg: dict | None = None):
         except ValueError as e:
             logger.warning("Decomposition output unusable (%s); using original question", e)
             queries = []
-        queries = queries or [question]
-        return {"sub_questions": queries, "pending_queries": queries}
+        # Always search the original wording too, in case the rewrites miss the point
+        return {
+            "sub_questions": queries or [question],
+            "pending_queries": [question, *_clean_queries(queries, [question], MAX_SUB_QUESTIONS)],
+        }
 
     def retrieve_evidence(state: AgentState) -> dict:
         """Search for each pending query; the state reducer removes duplicates."""
         found: list[Document] = []
         for q in state["pending_queries"]:
-            if reranker:
-                # Over-fetch so the cross-encoder has candidates to choose from
-                candidates = store.similarity_search(q, k=per_query_k * 3)
-                found.extend(reranker.rerank(q, candidates, top_k=per_query_k))
-            else:
-                found.extend(store.similarity_search(q, k=per_query_k))
+            found.extend(store.similarity_search(q, k=per_query_k))
         return {"retrieved_docs": found, "iteration": state["iteration"] + 1}
 
     def check_sufficiency(state: AgentState) -> dict:
@@ -112,8 +106,9 @@ def make_nodes(store=None, cfg: dict | None = None):
             return {"sufficient": True, "pending_queries": []}
 
         tried = state["sub_questions"]
+        question = state["question"]
         raw = sufficiency_chain.invoke({
-            "question": state["question"],
+            "question": question,
             "queries": "\n".join(f"- {q}" for q in tried),
             "evidence": format_evidence(state["retrieved_docs"]),
         })
@@ -125,7 +120,9 @@ def make_nodes(store=None, cfg: dict | None = None):
 
         follow_ups: list[str] = []
         if verdict.get("sufficient") is not True:
-            follow_ups = _clean_queries(verdict.get("follow_up_queries"), tried, MAX_FOLLOW_UPS)
+            follow_ups = _clean_queries(
+                verdict.get("follow_up_queries"), [question, *tried], MAX_FOLLOW_UPS
+            )
 
         # Without a new query, another retrieval would return the same passages
         return {

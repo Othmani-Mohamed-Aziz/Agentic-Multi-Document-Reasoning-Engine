@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from functools import partial
 from pathlib import Path
 
@@ -24,6 +25,17 @@ _LOADER_MAP = {
 }
 
 
+_LIGATURES = str.maketrans({"\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl", "\ufb03": "ffi", "\ufb04": "ffl"})
+
+
+def _clean_pdf_text(text: str) -> str:
+    """Undo ligatures and end-of-line hyphenation, which break keyword matching."""
+    text = text.translate(_LIGATURES)
+    text = re.sub(r"(?<=[a-z])-\n(?=[a-z])", "", text)
+    # A capital or digit usually follows a real hyphen, as in "RAG-\nToken"
+    return re.sub(r"(?<=\w)-\n(?=[A-Z0-9])", "-", text)
+
+
 def load_file(path: str | Path) -> list[Document]:
     p = Path(path)
     loader_cls = _LOADER_MAP.get(p.suffix.lower())
@@ -33,6 +45,8 @@ def load_file(path: str | Path) -> list[Document]:
     # Loaders store the full path; citations and metrics need the file name
     for d in docs:
         d.metadata["source"] = p.name
+        if p.suffix.lower() == ".pdf":
+            d.page_content = _clean_pdf_text(d.page_content)
     return docs
 
 

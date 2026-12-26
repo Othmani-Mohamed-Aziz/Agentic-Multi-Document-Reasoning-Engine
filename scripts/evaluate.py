@@ -6,7 +6,10 @@ both pipelines on a labelled question set and print a comparison.
     python scripts/evaluate.py
     python scripts/evaluate.py --n 3 --output results/evaluation.json
 
-The questions file is a JSON list of {"question", "relevant_sources"} objects.
+The questions file is a JSON list of objects with a "question" and, optionally:
+  relevant_sources  file names that contain the answer
+  expected_facts    facts the answer must state, each a list of accepted spellings
+  unanswerable      true if the documents do not contain the answer
 """
 from __future__ import annotations
 
@@ -39,11 +42,12 @@ def main():
     parser = argparse.ArgumentParser(description="Batch evaluation: agentic vs baseline RAG")
     parser.add_argument("--questions", default=ROOT / "data" / "eval_questions.json")
     parser.add_argument("--docs", default=ROOT / "data" / "sample_docs")
+    parser.add_argument("--config", help="Use another config file, to compare settings")
     parser.add_argument("--output", help="Save answers and metrics to this JSON file")
     parser.add_argument("--n", type=int, help="Limit to first N questions")
     args = parser.parse_args()
 
-    cfg = copy.deepcopy(load_config())
+    cfg = copy.deepcopy(load_config(args.config))
     # Never touch the user's own index
     cfg["vector_store"]["collection_name"] = "evaluation"
     items = json.loads(Path(args.questions).read_text(encoding="utf-8"))[: args.n]
@@ -53,28 +57,36 @@ def main():
     baseline = BaselineRAG(store=store, cfg=cfg)
     evaluator = Evaluator(cfg)
 
+    # Fail now rather than after all the answers have been generated
+    evaluator.judge.supports("The sky is blue.", "The sky is blue.")
     # Load the models first so the first timed question does not pay for it
     baseline.query("warm-up")
 
-    results = []
+    answers = []
     for i, item in enumerate(items, 1):
         question = item["question"]
         console.print(f"[{i}/{len(items)}] {question}", markup=False)
         a = run_agent(question, store=store, cfg=cfg)
         b = baseline.query(question)
-        row = evaluator.compare(a, b, item.get("relevant_sources"))
-        row["agentic"].update(
-            answer=a["answer"], sub_questions=a["sub_questions"], iterations=a["iterations"]
-        )
-        row["baseline"]["answer"] = b["answer"]
-        results.append(row)
+        answers.append((a, b))
         console.print(
             f"    agentic {a['latency_s']:.1f}s ({a['iterations']} iterations), "
             f"baseline {b['latency_s']:.1f}s"
         )
 
+    # Judge afterwards: swapping models on the GPU would distort the latencies
+    console.print("Judging answers...")
+    results = []
+    for item, (a, b) in zip(items, answers):
+        row = evaluator.compare(a, b, **{k: v for k, v in item.items() if k != "question"})
+        row["agentic"].update(
+            answer=a["answer"], sub_questions=a["sub_questions"], iterations=a["iterations"]
+        )
+        row["baseline"]["answer"] = b["answer"]
+        results.append(row)
+
     summary = Evaluator.aggregate(results)
-    table = Table(title=f"Mean over {summary['n_samples']} questions")
+    table = Table(title=f"Average over {summary['n_samples']} questions")
     table.add_column("Metric")
     table.add_column("Agentic", justify="right")
     table.add_column("Baseline", justify="right")
@@ -85,7 +97,12 @@ def main():
     if args.output:
         out = Path(args.output)
         out.parent.mkdir(parents=True, exist_ok=True)
-        payload = {"model": cfg["llm"]["model"], "summary": summary, "results": results}
+        payload = {
+            "model": cfg["llm"]["model"],
+            "judge": evaluator.judge.model,
+            "summary": summary,
+            "results": results,
+        }
         out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
         console.print(f"Full results saved to {out}")
 

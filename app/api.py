@@ -48,6 +48,7 @@ class QueryRequest(BaseModel):
 class CompareRequest(BaseModel):
     question: str
     relevant_sources: list[str] | None = None
+    expected_facts: list[list[str]] | None = None
 
 
 class IngestRequest(BaseModel):
@@ -107,7 +108,12 @@ def query(req: QueryRequest) -> dict[str, Any]:
 def compare(req: CompareRequest) -> dict[str, Any]:
     agentic = run_agent(req.question, store=_store, cfg=_cfg)
     baseline = _baseline.query(req.question)
-    comparison = _evaluator.compare(agentic, baseline, req.relevant_sources)
+    comparison = _evaluator.compare(
+        agentic,
+        baseline,
+        relevant_sources=req.relevant_sources,
+        expected_facts=req.expected_facts,
+    )
     return {
         "agentic_answer": agentic["answer"],
         "baseline_answer": baseline["answer"],

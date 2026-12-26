@@ -4,7 +4,15 @@ from __future__ import annotations
 import pytest
 from langchain_core.documents import Document
 
-from src.evaluation.metrics import Evaluator, citation_accuracy, mrr, precision, recall
+from src.evaluation.metrics import (
+    Evaluator,
+    citation_accuracy,
+    fact_coverage,
+    mrr,
+    precision,
+    recall,
+    split_claims,
+)
 from src.rag.baseline import BaselineRAG
 from src.rag.ingestion import chunk_documents, load_directory
 from src.utils.llm import parse_json_object
@@ -65,3 +73,77 @@ def test_baseline_answers_from_retrieved_passages(script_llm, make_store):
     assert result["answer"] == "Paris [geo.txt]"
     assert result["sources"] == ["geo.txt"]
     assert "Paris is the capital." in prompts[0]
+
+
+def test_fact_coverage_ignores_case_spaces_and_hyphens():
+    facts = [["Llama 2"], ["21M", "21 million"], ["BART"]]
+    assert fact_coverage("uses llama2 on 21 Million docs", facts) == pytest.approx(2 / 3)
+
+
+def test_split_claims_drops_citations_and_absence_statements():
+    answer = (
+        "1. RAG uses the DPR retriever [rag.pdf]. The evidence does not mention a price. "
+        "More specific information is needed to compare them.\n"
+        "- HyDE does not model relevance scores [hyde.pdf]."
+    )
+    assert split_claims(answer) == [
+        "RAG uses the DPR retriever.",
+        "HyDE does not model relevance scores.",
+    ]
+
+
+class StubJudge:
+    model = "stub"
+
+    def __init__(self, error=None):
+        self.error = error
+
+    def supports(self, evidence, claim):
+        if self.error:
+            raise self.error
+        return claim.rstrip(".") in evidence
+
+
+def _result(answer):
+    doc = Document(page_content="RAG uses the BART generator", metadata={"source": "rag.pdf"})
+    return {"answer": answer, "retrieved_docs": [doc], "latency_s": 1.0, "pipeline": "x"}
+
+
+def test_evaluator_separates_search_failures_from_answer_failures():
+    m = Evaluator(judge=StubJudge()).evaluate_single(
+        _result("RAG uses the BART generator. RAG uses the T5 generator."),
+        relevant_sources=["rag.pdf"],
+        expected_facts=[["BART"], ["DPR"], ["T5"]],
+    )
+    assert m["evidence_coverage"] == pytest.approx(1 / 3)
+    assert m["correctness"] == pytest.approx(2 / 3)
+    assert m["faithfulness"] == 0.5
+    assert m["unsupported_claims"] == ["RAG uses the T5 generator."]
+
+
+def test_unanswerable_question_rewards_declining():
+    evaluator = Evaluator(judge=StubJudge())
+    declined = evaluator.evaluate_single(_result("The paper does not directly discuss it."), unanswerable=True)
+    assert (declined["correctness"], declined["faithfulness"]) == (1.0, None)
+    invented = evaluator.evaluate_single(_result("Solar panels cost 5 dollars."), unanswerable=True)
+    assert invented["correctness"] == 0.0
+
+
+def test_missing_judge_leaves_faithfulness_unscored():
+    m = Evaluator(judge=StubJudge(error=ConnectionError("down"))).evaluate_single(_result("RAG uses the BART generator."))
+    assert m["faithfulness"] is None
+
+
+@pytest.mark.parametrize(("answer", "claim"), [
+    ("RAG uses the 2018 dump, as stated in [a.pdf] and [b.pdf].", "RAG uses the 2018 dump."),
+    ("RAG (as described in [a.pdf]) uses BART here.", "RAG uses BART here."),
+    ("In [a.pdf], the authors use BART.", "In the document, the authors use BART."),
+    ("[a.pdf] describes how RAG works.", "The document describes how RAG works."),
+])
+def test_removing_citations_leaves_whole_sentences(answer, claim):
+    assert split_claims(answer) == [claim]
+
+
+def test_aggregate_latency_ignores_a_stalled_run():
+    rows = [{"agentic": {"latency_s": t}, "baseline": {}} for t in (10.0, 12.0, 7000.0)]
+    assert Evaluator.aggregate(rows)["agentic"]["latency_s"] == 12.0

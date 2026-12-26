@@ -51,9 +51,3 @@ class HyDERetriever:
         hyp_doc = self._hypothetical_document(query)
         logger.debug(f"HyDE passage: {hyp_doc[:120]}…")
         return self._store.similarity_search(hyp_doc, k=k)
-
-    def similarity_search_with_score(
-        self, query: str, k: int | None = None
-    ) -> list[tuple[Document, float]]:
-        hyp_doc = self._hypothetical_document(query)
-        return self._store.similarity_search_with_score(hyp_doc, k=k)

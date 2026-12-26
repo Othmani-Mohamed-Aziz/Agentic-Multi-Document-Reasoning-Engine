@@ -16,16 +16,21 @@ vector_store:
   collection_name: documents
 
 ingestion:
-  chunk_size: 512
-  chunk_overlap: 64
+  chunk_size: 1000
+  chunk_overlap: 150
   separators: ["\n\n", "\n", ". ", " "]
 
 retrieval:
+  # These apply to both pipelines
+  hybrid: true               # add BM25 keyword search to embedding search
+  candidates: 15             # passages each search nominates
+  rerank: true               # cross-encoder picks the best candidates
   top_k: 6                   # passages for the baseline
 
 agent:
   max_iterations: 3          # max retrieve-check loops
-  top_k_per_query: 3         # passages per sub-question
-  rerank: false              # cross-encoder reranking (slower, higher precision)
+  top_k_per_query: 3         # passages per search query
   hyde: false                # Hypothetical Document Embeddings retrieval
 
+evaluation:
+  judge_model: bespoke-minicheck   # Ollama fact-checking model, independent of llm.model

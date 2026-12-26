@@ -1,0 +1,22 @@
+[
+  {"question": "Which retriever and generator does the original RAG model use?", "relevant_sources": ["rag.pdf"], "expected_facts": [["DPR", "Dense Passage Retriev"], ["BART"]]},
+  {"question": "What are reflection tokens in Self-RAG?", "relevant_sources": ["self_rag.pdf"], "expected_facts": [["special token"], ["retriev"], ["critique", "critic", "evaluat", "assess", "reflect on"]]},
+  {"question": "How do RAG, Self-RAG and HyDE each use retrieval differently?", "relevant_sources": ["rag.pdf", "self_rag.pdf", "hyde.pdf"], "expected_facts": [["DPR", "non-parametric", "dense vector index", "Wikipedia"], ["on demand", "on-demand", "when to retrieve", "whether to retrieve", "if retrieval is", "determines if"], ["hypothetical"]]},
+  {"question": "Which language models do HyDE and Self-RAG rely on?", "relevant_sources": ["hyde.pdf", "self_rag.pdf"], "expected_facts": [["InstructGPT", "GPT-3"], ["Llama 2"]]},
+  {"question": "What does the HyDE paper say about the price of solar panels?", "relevant_sources": [], "unanswerable": true},
+  {"question": "How many documents are in RAG's Wikipedia index, and how many instruction-output pairs was Self-RAG trained on?", "relevant_sources": ["rag.pdf", "self_rag.pdf"], "expected_facts": [["21M", "21 million"], ["150k", "150,000"]]},
+  {"question": "Which model was used to create the training data for Self-RAG's critic, and which model writes HyDE's hypothetical documents?", "relevant_sources": ["self_rag.pdf", "hyde.pdf"], "expected_facts": [["GPT-4"], ["InstructGPT", "GPT-3"]]},
+  {"question": "Which default retriever does Self-RAG use, and which encoder does HyDE use for English retrieval?", "relevant_sources": ["self_rag.pdf", "hyde.pdf"], "expected_facts": [["Contriever"]]},
+  {"question": "How can RAG's knowledge be updated without retraining?", "relevant_sources": ["rag.pdf"], "expected_facts": [["index"], ["swap", "replac"]]},
+  {"question": "Which non-English languages was HyDE evaluated on?", "relevant_sources": ["hyde.pdf"], "expected_facts": [["Swahili"], ["Korean"], ["Japanese"], ["Bengali"]]},
+  {"question": "What are the two RAG formulations?", "relevant_sources": ["rag.pdf"], "expected_facts": [["RAG-Sequence"], ["RAG-Token"]]},
+  {"question": "How many US dollars did it cost to train Self-RAG?", "relevant_sources": [], "unanswerable": true},
+  {"question": "Which library does RAG use for its document index, and which toolkit does HyDE use for its retrieval experiments?", "relevant_sources": ["rag.pdf", "hyde.pdf"], "expected_facts": [["FAISS"], ["Pyserini"]]},
+  {"question": "What sizes of Llama 2 does Self-RAG use as its generator, and how many parameters does RAG's BART generator have?", "relevant_sources": ["self_rag.pdf", "rag.pdf"], "expected_facts": [["7B"], ["13B"], ["400M", "406M", "400 million", "406 million"]]},
+  {"question": "What sampling temperature does HyDE use when generating documents?", "relevant_sources": ["hyde.pdf"], "expected_facts": [["0.7"]]},
+  {"question": "Which Wikipedia dump does RAG use as its knowledge source?", "relevant_sources": ["rag.pdf"], "expected_facts": [["December 2018"]]},
+  {"question": "Which open-domain question answering dataset is used to evaluate both RAG and Self-RAG?", "relevant_sources": ["rag.pdf", "self_rag.pdf"], "expected_facts": [["TriviaQA", "TQA"]]},
+  {"question": "Which kinds of critique tokens does Self-RAG generate?", "relevant_sources": ["self_rag.pdf"], "expected_facts": [["ISREL", "relevan"], ["ISSUP", "support"], ["ISUSE", "useful", "utility"]]},
+  {"question": "Is RAG's document encoder updated during training?", "relevant_sources": ["rag.pdf"], "expected_facts": [["fixed", "not updated", "frozen", "not necessary", "without updating"]]},
+  {"question": "Which GPU does the HyDE paper use to run InstructGPT?", "relevant_sources": [], "unanswerable": true}
+]

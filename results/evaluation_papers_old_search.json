@@ -1,0 +1,850 @@
+{
+  "model": "mistral",
+  "judge": "bespoke-minicheck",
+  "summary": {
+    "n_samples": 20,
+    "agentic": {
+      "latency_s": 22.0965,
+      "n_retrieved": 8.6,
+      "precision": 0.906,
+      "recall": 1.0,
+      "mrr": 0.9706,
+      "evidence_coverage": 0.7157,
+      "correctness": 0.6833,
+      "citation_accuracy": 1.0,
+      "faithfulness": 0.7037
+    },
+    "baseline": {
+      "latency_s": 7.423,
+      "n_retrieved": 6.0,
+      "precision": 0.9118,
+      "recall": 0.951,
+      "mrr": 0.9706,
+      "evidence_coverage": 0.5686,
+      "correctness": 0.6417,
+      "citation_accuracy": 1.0,
+      "faithfulness": 0.7807
+    }
+  },
+  "results": [
+    {
+      "question": "Which retriever and generator does the original RAG model use?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 17.484,
+        "n_retrieved": 4,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.0,
+        "unsupported_claims": [
+          "The original RAG model uses the BART generator and the BERT-base query and document encoder of DPR as its retriever and generator."
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " The original RAG model uses the BART generator and the BERT-base query and document encoder of DPR as its retriever and generator [rag.pdf]. However, the specific retriever and generator used by RAG-Sequence and RAG-Token are not explicitly stated in the provided evidence.",
+        "sub_questions": [
+          "What is the retriever used by the original RAG model?",
+          "What is the generator used by the original RAG model?",
+          "What specific retriever and generator does the original RAG model use?",
+          "What are the specific components of the original RAG model, including retriever and generator?",
+          "What specific retriever and generator are used in the RAG model as described in the provided paper?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 5.978,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 0.5,
+        "answer": " The original RAG model uses the BART-large generator and the Contriever-MS MARCO retriever, as stated in [self_rag.pdf]. However, the specific retriever and generator for the original RAG model mentioned in [rag.pdf] are not explicitly specified."
+      },
+      "delta_latency_s": 11.506
+    },
+    {
+      "question": "What are reflection tokens in Self-RAG?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 26.05,
+        "n_retrieved": 7,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.6666666666666666,
+        "correctness": 0.6666666666666666,
+        "answer": " Reflection tokens in Self-RAG are tokens that serve multiple purposes, including determining the need for factual grounding, evaluating the relevance of passages, and generating task outputs. They are used to enforce soft constraints or hard control during the generation of each response segment [self_rag.pdf]. The Retrieve token specifically indicates the need for retrieval and its generation quality [self_rag.pdf]. However, the definition of each individual reflection token is not explicitly provided in the given evidence.",
+        "sub_questions": [
+          "What is the definition of reflection tokens in the context of Self-RAG?",
+          "Can you provide examples of reflection tokens in Self-RAG?",
+          "Where in the Self-RAG documentation can I find more information about reflection tokens?",
+          "Can you provide a detailed explanation or example of reflection tokens specifically related to Self-RAG, focusing on the definition and usage of these tokens?",
+          "Where in the Self-RAG documentation can I find a detailed explanation or example of the reflection tokens, including their purpose and how they are used in the model's response generation?",
+          "What are the detailed definitions of Retrieval-on-demand (Retrieve) reflection tokens in the context of Self-RAG?",
+          "Can you provide examples or explanations of how the Retrieval-on-demand (Retrieve) reflection tokens are used in the response generation process of Self-RAG?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 6.421,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " Reflection tokens in Self-RAG are special tokens generated by the model to self-evaluate its own output during the inference phase. They serve multiple purposes, including determining the need for retrieval, evaluating the quality of generated responses, and ensuring the response is supported by the input passage. [self_rag.pdf]"
+      },
+      "delta_latency_s": 19.629
+    },
+    {
+      "question": "How do RAG, Self-RAG and HyDE each use retrieval differently?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 35.604,
+        "n_retrieved": 11,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 0.3333333333333333,
+        "answer": " RAG, Self-RAG, and HyDE each use retrieval differently:\n\n1. RAG [rag.pdf] primarily augments the input space of Language Models (LMs) with retrieved text passages, improving performance on knowledge-intensive tasks. It learns to retrieve relevant information for the task.\n\n2. Self-RAG [self_rag.pdf] determines if augmenting the continued generation with retrieved passages is necessary and helpful. If so, it calls a retriever model on demand, processes multiple retrieved passages, evaluates their relevance, and generates corresponding task outputs.\n\n3. HyDE [hyde.pdf] uses a supervised dense retriever that grows stronger as the search log grows. It routes queries to the dense retriever, with less common and emerging ones going to the HyDE backend. It shares the same embedding spaces with contriever models, but the query vector is built differently.",
+        "sub_questions": [
+          "Describe the retrieval method used by RAG (Retrieval Augmented Generation)",
+          "Explain the retrieval approach employed by Self-RAG (Self-Retrieval Augmented Generation)",
+          "How does HyDE (Hierarchical Diversity-driven Explanation) handle retrieval?",
+          "What is the specific method used by Self-RAG for determining if retrieval is necessary?",
+          "How does HyDE handle the routing of queries to its retriever and the gradual rollout of a supervised dense retriever?",
+          "What is the specific method used by Self-RAG for determining if retrieval is necessary? (More detailed explanation)",
+          "How does HyDE handle the routing of queries to its retriever and the gradual rollout of a supervised dense retriever? (More detailed explanation)"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 7.541,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "mrr": 1.0,
+        "evidence_coverage": 0.6666666666666666,
+        "correctness": 0.3333333333333333,
+        "answer": " RAG uses retrieval by learning to retrieve relevant information for a task, while Self-RAG uses retrieval differently by determining if augmenting the continued generation with retrieved passages is helpful, and if so, it calls a retriever model on demand. HyDE, on the other hand, is not explicitly mentioned to use retrieval in the provided evidence. [self_rag.pdf, rag.pdf]"
+      },
+      "delta_latency_s": 28.063
+    },
+    {
+      "question": "Which language models do HyDE and Self-RAG rely on?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 30.282,
+        "n_retrieved": 10,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.33333333333333337,
+        "unsupported_claims": [
+          "The document mentions several language models, including a 52-billion Cohere model and Instruct-GPT, but it's not clear which one is used for HyDE.",
+          "More evidence is needed to determine the exact language models used by HyDE and Self-RAG."
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.5,
+        "correctness": 0.5,
+        "answer": " Both HyDE and Self-RAG rely on large language models, as indicated in the evidence passages. However, the specific models used are not explicitly stated in the provided evidence. [self_rag.pdf] mentions that SELF-RAG enables an arbitrary LM to generate text, but does not specify the exact model used. [hyde.pdf] mentions several language models, including a 52-billion Cohere model and Instruct-GPT, but it's not clear which one is used for HyDE. More evidence is needed to determine the exact language models used by HyDE and Self-RAG.",
+        "sub_questions": [
+          "What is the language model used by HyDE?",
+          "What is the language model used by Self-RAG?",
+          "What language model is used by Self-RAG as mentioned in the paper 'Teaching language models to support answers with verified quotes'?",
+          "What language model is used by HyDE as mentioned in the paper 'Interpretable unified language checking'?",
+          "What language model is used by Self-RAG as mentioned in the paper 'SELF-RAG: LEARNING TO RETRIEVE, GENERATE, AND CRITIQUE THROUGH SELF-REFLECTION'?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 5.794,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.0,
+        "correctness": 0.0,
+        "answer": " Both HyDE and Self-RAG rely on pre-trained Transformer language models. However, the specific language models used are not explicitly stated in the provided evidence for either HyDE or Self-RAG. [self_rag.pdf, hyde.pdf]"
+      },
+      "delta_latency_s": 24.488
+    },
+    {
+      "question": "What does the HyDE paper say about the price of solar panels?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 25.609,
+        "n_retrieved": 3,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.0,
+        "unsupported_claims": [
+          "However, it does provide information about the history of human use of fire, which could indirectly relate to the development and cost of solar energy technology.",
+          "In a scientific paper passage, the HyDE model is described as a tool for understanding the evolution of human behavior and technology, including the use of fire.",
+          "The paper states that the earliest records of human use of fire date back to around 800 million years ago, with the first use of fire potentially occurring 1.42 million years ago during the time of Homo erectus.",
+          "However, the article discusses the growth of the solar energy market and the increasing demand for solar panels due to their environmental benefits and decreasing costs.",
+          "Missing is a direct statement about the price of solar panels from the HyDE paper."
+        ],
+        "correctness": 1.0,
+        "answer": " The HyDE paper [hyde.pdf] does not directly address the price of solar panels. However, it does provide information about the history of human use of fire, which could indirectly relate to the development and cost of solar energy technology.\n\nIn a scientific paper passage, the HyDE model is described as a tool for understanding the evolution of human behavior and technology, including the use of fire. The paper states that the earliest records of human use of fire date back to around 800 million years ago, with the first use of fire potentially occurring 1.42 million years ago during the time of Homo erectus [hyde.pdf, Figure 1].\n\nIn a financial article passage, the cost of solar panels is not explicitly mentioned. However, the article discusses the growth of the solar energy market and the increasing demand for solar panels due to their environmental benefits and decreasing costs [hyde.pdf, A.1.5].\n\nMissing is a direct statement about the price of solar panels from the HyDE paper.",
+        "sub_questions": [
+          "What is the discussion about in the HyDE paper?",
+          "What does the HyDE paper mention about the cost or price of solar panels?",
+          "What is the specific cost or price of solar panels mentioned in the HyDE paper?",
+          "What is the specific cost or price of solar panels mentioned in the HyDE paper in the financial article passage?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 7.472,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "correctness": 1.0,
+        "answer": " The HyDE paper [hyde.pdf] does not directly discuss the price of solar panels. However, it does compare the performance of the HyDE model with other models in web search tasks, including retrieval of financial posts (FiQA) and entities (DBPedia). The paper suggests that HyDE generally shows better performance than other models, but it does not provide specific information about the price of solar panels."
+      },
+      "delta_latency_s": 18.137
+    },
+    {
+      "question": "How many documents are in RAG's Wikipedia index, and how many instruction-output pairs was Self-RAG trained on?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 27.334,
+        "n_retrieved": 12,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " From the provided evidence, it is not explicitly stated how many documents are in RAG's Wikipedia index. However, in [rag.pdf], it is mentioned that each Wikipedia article is split into disjoint 100-word chunks, making a total of 21M documents.\n\nRegarding the number of instruction-output pairs that Self-RAG was trained on, the evidence does not provide a specific number. However, in [self_rag.pdf], it is mentioned that they used a training data size of 150k instances for SELF-RAG. This suggests that the training data likely consists of more than just instruction-output pairs, but the exact number or nature of the pairs is not specified.",
+        "sub_questions": [
+          "How many documents are in RAG's Wikipedia index?",
+          "How many instruction-output pairs was Self-RAG trained on?",
+          "How many documents are used for training SELF-RAG?",
+          "What is the size of the training data for SELF-RAG?",
+          "How many training instances were used for SELF-RAG in the provided papers?",
+          "What is the size of the training data for SELF-RAG in terms of number of instances?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 9.848,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.5,
+        "correctness": 0.5,
+        "answer": " From the provided evidence, it is not explicitly stated how many documents are in RAG's Wikipedia index. However, it is mentioned that each Wikipedia article is split into 100-word chunks, making a total of 21M documents [rag.pdf].\n\nRegarding the number of instruction-output pairs that Self-RAG was trained on, the evidence does not provide this information directly. However, it is mentioned that Self-RAG was fine-tuned on a corpus of input/output pairs, but the specific number of pairs is not given [rag.pdf]."
+      },
+      "delta_latency_s": 17.486
+    },
+    {
+      "question": "Which model was used to create the training data for Self-RAG's critic, and which model writes HyDE's hypothetical documents?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 21.545,
+        "n_retrieved": 12,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.6666666666666667,
+        "unsupported_claims": [
+          "The training data for Self-RAG's critic was created using a pre-trained language model (LM) and combined instruction-output pairs."
+        ],
+        "precision": 0.9166666666666666,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.5,
+        "correctness": 0.5,
+        "answer": " The training data for Self-RAG's critic was created using a pre-trained language model (LM) and combined instruction-output pairs [self_rag.pdf]. The model that writes HyDE's hypothetical documents is InstructGPT, a GPT-3 model from the instruct series [hyde.pdf]. No specific model is trained within HyDE itself.",
+        "sub_questions": [
+          "What model was used to create the training data for Self-RAG's critic?",
+          "Which model writes HyDE's hypothetical documents?",
+          "What model was used to train the critic for Self-RAG?",
+          "What model was used to generate HyDE's hypothetical documents?",
+          "What model was used to train the generator for Self-RAG?",
+          "What models were used to train the HyDE system?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 7.298,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.5,
+        "unsupported_claims": [
+          "On the other hand, HyDE's hypothetical documents are not written by a specific model, but rather generated using Instruct-GPT and Contriever."
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.5,
+        "correctness": 0.5,
+        "answer": " The training data for Self-RAG's critic was created using a pre-trained Language Model (LM) [self_rag.pdf, Section 3.2.1]. On the other hand, HyDE's hypothetical documents are not written by a specific model, but rather generated using Instruct-GPT and Contriever [hyde.pdf]."
+      },
+      "delta_latency_s": 14.247
+    },
+    {
+      "question": "Which default retriever does Self-RAG use, and which encoder does HyDE use for English retrieval?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 21.962,
+        "n_retrieved": 9,
+        "citation_accuracy": 1.0,
+        "faithfulness": null,
+        "unsupported_claims": [],
+        "precision": 0.7777777777777778,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 0.0,
+        "answer": " Self-RAG does not specify a default retriever, as it uses a retriever model on demand [self_rag.pdf]. On the other hand, HyDE uses a dense retriever for English retrieval, but the specific encoder used is not explicitly stated in the provided evidence [hyde.pdf]. The missing information is the exact encoder used by HyDE for English retrieval.",
+        "sub_questions": [
+          "What is the default retriever used by Self-RAG?",
+          "Which encoder does HyDE use for English retrieval?",
+          "What encoder does Self-RAG use for English retrieval?",
+          "What retriever does Self-RAG use for English retrieval?",
+          "Which encoder does Self-RAG use for English retrieval?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 8.858,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 0.8333333333333334,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " Self-RAG uses DPR's retriever [rag.pdf], while HyDE uses a dense retriever, but the specific default retriever for HyDE is not explicitly stated in the provided evidence. However, it can be inferred that HyDE's dense retriever is different from Contriever, as it outperforms Contriever in the provided evidence [hyde.pdf]. The missing information is the exact name or details of the default dense retriever used by HyDE."
+      },
+      "delta_latency_s": 13.104
+    },
+    {
+      "question": "How can RAG's knowledge be updated without retraining?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 27.338,
+        "n_retrieved": 14,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 0.7142857142857143,
+        "recall": 1.0,
+        "mrr": 0.5,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " The provided evidence suggests that RAG's knowledge can be updated without retraining by hot-swapping the retrieval index [rag.pdf]. This means that the model can use a new index containing updated knowledge, without needing to retrain the entire model. This is an advantage over parametric-only models like T5 or BART, which require further training to update their behavior as the world changes [rag.pdf].",
+        "sub_questions": [
+          "What methods are available for updating RAG's knowledge without retraining?",
+          "What is the process for updating RAG's knowledge base?",
+          "What are the techniques for incremental learning in RAG?",
+          "What specific methods are used to update RAG's model without retraining, as mentioned in the paper?",
+          "Can you provide more details about the process of hot-swapping the retrieval index in RAG to update the model?",
+          "What specific method is used for updating the retrieval index in RAG without retraining?",
+          "Can you provide more details about the process of index hot-swapping in RAG and how it is different from retraining?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 9.516,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "mrr": 0.5,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " The answer to the question \"How can RAG's knowledge be updated without retraining?\" can be inferred from the evidence provided in the [rag.pdf] file. The authors of the paper introduce Retrieval-Augmented Generation (RAG) models, which store factual knowledge and can update this knowledge at test time by hot-swapping the retrieval index without requiring any retraining [rag.pdf]. This means that RAG can access and utilize updated knowledge without the need for additional training, making it more adaptable to changes in the world."
+      },
+      "delta_latency_s": 17.822
+    },
+    {
+      "question": "Which non-English languages was HyDE evaluated on?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 17.85,
+        "n_retrieved": 9,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " The HyDE model was evaluated on multiple non-English languages, including Swahili, Korean, Japanese, and Bengali [hyde.pdf].",
+        "sub_questions": [
+          "What languages was the HyDE system evaluated in, excluding English?",
+          "Which non-English languages were part of the HyDE evaluation?",
+          "What languages were included in the HyDE evaluation besides English?",
+          "Can you find any mention of non-English languages in the HyDE evaluation in the provided document?",
+          "What languages were used in the experiments for the multilingual retrieval section of the HyDE paper?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 7.28,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.0,
+        "unsupported_claims": [
+          "The provided evidence suggests that HyDE was evaluated on English and French languages, as it mentions challenges with languages of not as high resource as English or French."
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.0,
+        "correctness": 0.0,
+        "answer": " The provided evidence suggests that HyDE was evaluated on English and French languages, as it mentions challenges with languages of not as high resource as English or French [hyde.pdf]. However, it is not explicitly stated that HyDE was evaluated on any non-English languages other than English and French. The evidence is insufficient to confirm the evaluation of HyDE on any other non-English languages."
+      },
+      "delta_latency_s": 10.57
+    },
+    {
+      "question": "What are the two RAG formulations?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 19.372,
+        "n_retrieved": 8,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.0,
+        "unsupported_claims": [
+          "However, the paper mentions the use of RAG models, and another paper discusses Alpacafarm, a simulation framework for methods that include RAG.",
+          "The specific formulations of these RAG models are not detailed in the provided evidence."
+        ],
+        "precision": 0.5,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.5,
+        "correctness": 0.0,
+        "answer": " Based on the provided evidence, the two RAG formulations are not explicitly stated. However, the paper [rag.pdf] mentions the use of RAG models, and another paper [self_rag.pdf] discusses Alpacafarm, a simulation framework for methods that include RAG. The specific formulations of these RAG models are not detailed in the provided evidence.",
+        "sub_questions": [
+          "What is the definition of the RAG formulation?",
+          "Can you provide an example of the RAG formulation in project management?",
+          "What are the two RAG formulations mentioned in the paper [rag.pdf]?",
+          "Can you provide more context about the RAG formulations from the paper [rag.pdf]?",
+          "What are the two RAG formulations specifically mentioned or described in the papers [rag.pdf] or [self_rag.pdf]?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 6.634,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 0.5,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.0,
+        "correctness": 0.0,
+        "answer": " Based on the provided evidence, the two RAG formulations are not explicitly stated. However, the paper [self_rag.pdf] mentions a specific formulation called SELF-RAG, and it is also referred to in [rag.pdf]. There is no other mention of a second RAG formulation in the provided evidence."
+      },
+      "delta_latency_s": 12.738
+    },
+    {
+      "question": "How many US dollars did it cost to train Self-RAG?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 20.83,
+        "n_retrieved": 7,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.0,
+        "unsupported_claims": [
+          "However, the cost range of 50k to 150k is mentioned in relation to the size of the training data.",
+          "Without additional information about the cost per unit of training data, it is not possible to determine the exact cost of training Self-RAG."
+        ],
+        "correctness": 1.0,
+        "answer": " Based on the provided evidence, the cost of training Self-RAG is not explicitly stated. However, the cost range of 50k to 150k is mentioned in relation to the size of the training data [self_rag.pdf]. Without additional information about the cost per unit of training data, it is not possible to determine the exact cost of training Self-RAG.",
+        "sub_questions": [
+          "What is the total cost in US dollars for training Self-RAG?",
+          "In which currency was the cost of training Self-RAG recorded?",
+          "What was the exact cost in US dollars to train Self-RAG?",
+          "Were there any specific funding sources or grants mentioned for the training of Self-RAG?",
+          "Were any specific funding sources or grants mentioned for the training of Self-RAG in the budget or financial section of the document?",
+          "Is there a mention of the cost of training Self-RAG in the acknowledgements section of the document?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 5.421,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.0,
+        "unsupported_claims": [
+          "However, the cost range for training Self-RAG is mentioned to be between 50k to 150k US dollars."
+        ],
+        "correctness": 1.0,
+        "answer": " Based on the provided evidence, the cost of training Self-RAG is not explicitly stated. However, the cost range for training Self-RAG is mentioned to be between 50k to 150k US dollars [self_rag.pdf]."
+      },
+      "delta_latency_s": 15.409
+    },
+    {
+      "question": "Which library does RAG use for its document index, and which toolkit does HyDE use for its retrieval experiments?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 22.125,
+        "n_retrieved": 11,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 0.9090909090909091,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.0,
+        "correctness": 0.0,
+        "answer": " RAG uses DPR's retriever for its document index, as stated in [rag.pdf]. However, the evidence does not provide information about the library used for the document index.\n\nFor HyDE, it uses a supervised dense retriever, and the MS-MARCO collection is commonly used for training these retrievers, as mentioned in [hyde.pdf]. However, the specific toolkit used for HyDE's retrieval experiments is not explicitly stated in the provided evidence.",
+        "sub_questions": [
+          "What library does RAG use for its document index?",
+          "Which toolkit does HyDE use for its retrieval experiments?",
+          "What library does DPR use for its retriever?",
+          "What toolkit does HyDE use for its dense retriever?",
+          "Which toolkit or library does DPR use for its retriever?",
+          "What toolkit or library does Contriever use for its dense retriever?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 10.326,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.0,
+        "correctness": 0.0,
+        "answer": " Based on the provided evidence, it is not explicitly stated which library RAG uses for its document index. However, it is mentioned that RAG's retriever is initialized using DPR's retriever, which uses retrieval supervision on Natural Questions and TriviaQA [rag.pdf].\n\nRegarding HyDE, it is using dense retrieval methods, specifically the ones introduced by Lee et al. (2019) and Karpukhin et al. (2020) [hyde.pdf]. The specific toolkit used for HyDE's retrieval experiments is not mentioned in the provided evidence."
+      },
+      "delta_latency_s": 11.799
+    },
+    {
+      "question": "What sizes of Llama 2 does Self-RAG use as its generator, and how many parameters does RAG's BART generator have?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 25.359,
+        "n_retrieved": 11,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " Based on the provided evidence, Self-RAG uses Llama2 7B and 13B as its generator [self_rag.pdf]. The RAG's BART generator has 406M parameters, as mentioned in [rag.pdf]. However, the size of the BART generator is not explicitly stated as \"BART-large\" in the evidence provided.",
+        "sub_questions": [
+          "What sizes of Llama 2 does Self-RAG use as its generator?",
+          "How many parameters does RAG's BART generator have?",
+          "What is the specific size of Llama 2 used by Self-RAG as its generator in the provided papers?",
+          "What is the exact number of parameters in RAG's BART generator?",
+          "What is the specific size of Llama 2 used by Self-RAG as its generator in the 'self_rag.pdf' paper?",
+          "What are the specific parameters of RAG's BART generator mentioned in the 'rag.pdf' paper?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 8.259,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.5,
+        "unsupported_claims": [
+          "Based on the provided evidence, Self-RAG uses Llama2 7B and 13B as its generator."
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " Based on the provided evidence, Self-RAG uses Llama2 7B and 13B as its generator [self_rag.pdf]. However, the evidence does not specify the size of Llama 2 used for the generator in the context of RAG.\n\nRegarding the BART generator used by RAG, the evidence shows that RAG uses BART-large, which has 406M parameters [rag.pdf]."
+      },
+      "delta_latency_s": 17.1
+    },
+    {
+      "question": "What sampling temperature does HyDE use when generating documents?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 19.8,
+        "n_retrieved": 9,
+        "citation_accuracy": null,
+        "faithfulness": null,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.0,
+        "correctness": 0.0,
+        "answer": " The HyDE model does not explicitly mention the sampling temperature used when generating documents. The provided evidence focuses on the model's structure, implementation, and comparison with other models, but there is no information about the sampling temperature.",
+        "sub_questions": [
+          "What is the sampling temperature used by HyDE for document generation?",
+          "In what context is the temperature referred to when HyDE generates documents?",
+          "What is the specific temperature value used by HyDE for document generation?",
+          "Is there a mention of a temperature parameter in the HyDE model's architecture or training process?",
+          "Is there a specific mention of a temperature parameter in the training or configuration of the InstructGPT or Contriever models used by HyDE?",
+          "Does the HyDE model explicitly mention or use a temperature parameter in its document generation process?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 5.493,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": null,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.0,
+        "correctness": 0.0,
+        "answer": " The HyDE model does not explicitly mention the sampling temperature used when generating documents. The provided evidence focuses on the model's structure, comparison with other models, and training methods, but there is no information about the sampling temperature. [hyde.pdf]"
+      },
+      "delta_latency_s": 14.307
+    },
+    {
+      "question": "Which Wikipedia dump does RAG use as its knowledge source?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 10.365,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " The Wikipedia dump used as the knowledge source by RAG is the December 2018 dump, as stated in [rag.pdf].",
+        "sub_questions": [
+          "What is the knowledge source for RAG?",
+          "In which Wikipedia dump does RAG find its data?"
+        ],
+        "iterations": 1
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 6.162,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 0.8333333333333334,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " The Wikipedia dump used by RAG as its knowledge source is the December 2018 dump, as stated in [rag.pdf]. However, for the PopQA evaluation, a different Wikipedia dump, the December 2020 dump, was used, as mentioned in [self_rag.pdf]."
+      },
+      "delta_latency_s": 4.203
+    },
+    {
+      "question": "Which open-domain question answering dataset is used to evaluate both RAG and Self-RAG?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 27.613,
+        "n_retrieved": 8,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.6666666666666667,
+        "unsupported_claims": [
+          "Based on the provided evidence, both RAG and Self-RAG are evaluated on multiple open-domain question answering datasets, but there is no specific dataset mentioned that is used for both RAG and Self-RAG."
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " Based on the provided evidence, both RAG and Self-RAG are evaluated on multiple open-domain question answering datasets, but there is no specific dataset mentioned that is used for both RAG and Self-RAG. However, Natural Questions (NQ) [29], TriviaQA (TQA) [24], and WebQuestions (WQ) [3] are common datasets mentioned for RAG in the evidence. For Self-RAG, the PopQA (Mallen et al., 2023) and TriviaQA-unfiltered (Joshi et al., 2017) datasets are mentioned [self_rag.pdf]. Therefore, it is unclear if there is a single dataset that is used for both RAG and Self-RAG as the evidence is insufficient to confirm this.",
+        "sub_questions": [
+          "What is the name of the open-domain question answering dataset used to evaluate RAG?",
+          "What is the name of the open-domain question answering dataset used to evaluate Self-RAG?",
+          "What open-domain question answering datasets are used to evaluate both RAG and Self-RAG, according to the provided evidence?",
+          "What open-domain question answering datasets are used to evaluate both RAG and Self-RAG according to the provided evidence, specifically focusing on the datasets mentioned in the evidence but not explicitly stated as being used for both models?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 13.843,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.5,
+        "unsupported_claims": [
+          "Self-RAG, on the other hand, is evaluated on the long-tail subset of PopQA (Mallen et al., 2023) and TriviaQA-unfiltered (Joshi et al., 2017)."
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " The open-domain question answering dataset used to evaluate both RAG and Self-RAG is not explicitly stated in the provided evidence. However, based on the context, it can be inferred that RAG is evaluated on four open-domain QA datasets: Natural Questions (NQ) [29], TriviaQA (TQA) [24], WebQuestions (WQ) [3], and CuratedTrec (CT) [2] [rag.pdf]. Self-RAG, on the other hand, is evaluated on the long-tail subset of PopQA (Mallen et al., 2023) and TriviaQA-unfiltered (Joshi et al., 2017) [self_rag.pdf]. The evidence is insufficient to confirm that these are the same datasets used for both RAG and Self-RAG."
+      },
+      "delta_latency_s": 13.77
+    },
+    {
+      "question": "Which kinds of critique tokens does Self-RAG generate?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 20.038,
+        "n_retrieved": 7,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 0.6666666666666666,
+        "answer": " Self-RAG generates critique tokens for evaluating the factuality and overall quality of its own output [self_rag.pdf], relevance of the next response segment [self_rag.pdf], and the overall utility of the response [self_rag.pdf]. It also generates reflection tokens for determining whether the continuation requires factual grounding [self_rag.pdf]. However, the evidence does not provide specific examples of the different types of critique tokens.",
+        "sub_questions": [
+          "What are the types of tokens generated by Self-RAG?",
+          "What does Self-RAG refer to as critique tokens?",
+          "What are the specific names or labels of the critique tokens generated by Self-RAG?",
+          "Can you provide a list of the different types of critique tokens used by Self-RAG?",
+          "What are the specific names or labels of the critique tokens generated by Self-RAG as defined in the paper?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 7.374,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 1.0,
+        "correctness": 1.0,
+        "answer": " Self-RAG generates critique tokens to evaluate the factuality, relevance, and overall utility of its output, as well as tokens to signal the need for retrieval, confirm the output's relevance, support, or completeness [self_rag.pdf]. The specific tokens are not explicitly listed in the provided evidence, but they are referred to as reflection tokens [self_rag.pdf]."
+      },
+      "delta_latency_s": 12.664
+    },
+    {
+      "question": "Is RAG's document encoder updated during training?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 23.645,
+        "n_retrieved": 4,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 0.75,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.0,
+        "correctness": 1.0,
+        "answer": " Based on the provided evidence, it appears that the document encoder for RAG's model is not updated during training. This is inferred from the passage in [rag.pdf] where it is stated that \"we do not train the document encoder ourselves\" [rag.pdf:4]. However, it's important to note that the model is fine-tuned on a training corpus, which includes a document encoder, but the encoder itself is not trained during this process. The missing information would be details about how the document encoder is initialized or pre-trained before fine-tuning.",
+        "sub_questions": [
+          "Is there any information about the training process of RAG's document encoder?",
+          "Does the training process of RAG's document encoder involve any updates?",
+          "Does the training process of RAG's document encoder involve any updates or modifications?",
+          "Is there any mention of updating the document encoder during the fine-tuning process in the RAG's training methodology?",
+          "Does the RAG's training process involve any updates or modifications to the document encoder during the fine-tuning process?",
+          "Is there any mention of updating the document encoder during the fine-tuning process in the RAG's training methodology or any other training-related documents?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 9.349,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "evidence_coverage": 0.0,
+        "correctness": 1.0,
+        "answer": " Based on the provided evidence, it appears that the document encoder for RAG's model is not updated during training. Instead, the document encoder is pre-trained using DPR's retriever, which is initialized for RAG [rag.pdf, lines 18-20]. However, RAG does not train the document encoder itself [rag.pdf, lines 3-4]. The model is trained with the BERT-base query encoder and parameters from BART-large [rag.pdf, lines 16-18]."
+      },
+      "delta_latency_s": 14.296
+    },
+    {
+      "question": "Which GPU does the HyDE paper use to run InstructGPT?",
+      "agentic": {
+        "pipeline": "agentic_rag",
+        "latency_s": 22.068,
+        "n_retrieved": 10,
+        "citation_accuracy": 1.0,
+        "faithfulness": 1.0,
+        "unsupported_claims": [],
+        "correctness": 1.0,
+        "answer": " The HyDE paper uses the InstructGPT, specifically the GPT-3 model from the instruct series (text-davinci-003) [hyde.pdf]. However, the specific GPU used for training or inference is not explicitly stated in the provided evidence.",
+        "sub_questions": [
+          "What GPU is mentioned in the HyDE paper?",
+          "In which paper is InstructGPT run specified?",
+          "What GPU is used to run InstructGPT according to the specified paper?",
+          "What is the specific GPU model used for inference in the 'self_rag.pdf' paper?",
+          "Is there any mention of the GPU model used for inference in the 'hyde.pdf' paper, specifically in the context of InstructGPT?",
+          "What is the specific GPU model used for training the InstructGPT model mentioned in the HyDE paper?"
+        ],
+        "iterations": 3
+      },
+      "baseline": {
+        "pipeline": "baseline_rag",
+        "latency_s": 13.066,
+        "n_retrieved": 6,
+        "citation_accuracy": 1.0,
+        "faithfulness": 0.33333333333333337,
+        "unsupported_claims": [
+          "The document mentions the use of 1-2 Quadro RTX 6000 GPUs for inference of trained models in another context, but it's unclear if this is the GPU used for InstructGPT.",
+          "The document provides information about GPUs used for training other models, but not InstructGPT."
+        ],
+        "correctness": 1.0,
+        "answer": " The HyDE paper uses the InstructGPT model (text-davinci-003) from the instruct series [hyde.pdf, line 10]. However, the specific GPU used for running InstructGPT is not explicitly stated in the provided evidence. [hyde.pdf] mentions the use of 1-2 Quadro RTX 6000 GPUs for inference of trained models in another context [hyde.pdf, line 28], but it's unclear if this is the GPU used for InstructGPT. [self_rag.pdf] provides information about GPUs used for training other models, but not InstructGPT [self_rag.pdf, line 19]. Therefore, the evidence is insufficient to determine the specific GPU used for running InstructGPT."
+      },
+      "delta_latency_s": 9.002
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 """
 Quickstart: index sample docs and run a demo comparison in one shot.
 Run after `pip install -r requirements.txt` and `ollama pull mistral`.
+Faithfulness scores also need `ollama pull bespoke-minicheck`.
 
     python scripts/quickstart.py
 """

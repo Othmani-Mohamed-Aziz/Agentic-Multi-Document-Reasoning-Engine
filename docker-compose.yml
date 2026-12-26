@@ -9,8 +9,8 @@ services:
       - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
-    # Pull mistral on first start
-    entrypoint: ["/bin/sh", "-c", "ollama serve & sleep 5 && ollama pull mistral && wait"]
+    # Pull the answer and judge models on first start
+    entrypoint: ["/bin/sh", "-c", "ollama serve & sleep 5 && ollama pull mistral && ollama pull bespoke-minicheck && wait"]
 
   # FastAPI backend
   api:

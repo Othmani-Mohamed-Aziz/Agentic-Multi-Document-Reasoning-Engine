@@ -30,7 +30,7 @@ def test_decomposes_and_answers_from_all_documents(script_llm, make_store, cfg):
 
     result = run_agent("question", store=store, cfg=cfg)
 
-    assert store.queries == ["qa", "qb"]
+    assert store.queries == ["question", "qa", "qb"]
     assert result["sources"] == ["a.txt", "b.txt"]
     assert result["answer"] == "answer [a.txt] [b.txt]"
     assert result["iterations"] == 1
@@ -43,7 +43,7 @@ def test_insufficient_evidence_triggers_only_the_follow_up_query(script_llm, mak
 
     result = run_agent("question", store=store, cfg=cfg)
 
-    assert store.queries == ["qa", "qb"]
+    assert store.queries == ["question", "qa", "qb"]
     assert result["iterations"] == 2
     assert result["retrieved_docs"] == [DOC_A, DOC_B]
 
