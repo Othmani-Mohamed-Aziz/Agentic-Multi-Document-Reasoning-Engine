@@ -20,7 +20,7 @@ Working end to end with Ollama: `mistral` answers, `bespoke-minicheck` judges.
 | API `/compare` | Tested with a real question |
 | PDF loading | Tested on 3 text-based papers, 60 pages |
 | Docker, notebook, DOCX loading, HyDE, OpenAI/Anthropic | **Not tested** |
-| `scripts/quickstart.py` | Not rerun since the search and judge changes |
+| `scripts/quickstart.py` | Runs end to end |
 
 ## Latest evaluation
 | | Agentic | Baseline |
